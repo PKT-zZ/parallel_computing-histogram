@@ -260,7 +260,3 @@ int main() {
     return 1;
 #endif
 }
-    }
-    std::cerr << "Co " << g_failed << " test bi FAIL.\n";
-    return 1;
-}
