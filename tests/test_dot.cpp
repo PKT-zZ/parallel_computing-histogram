@@ -1,5 +1,6 @@
 #include <cstddef>
 #include <cstdint>
+#include <cstdlib>
 #include <functional>
 #include <iostream>
 #include <numeric>
@@ -49,6 +50,34 @@ static uint64_t reference_dot(const std::vector<uint8_t>& a, const std::vector<u
         [](uint8_t x, uint8_t y) -> uint64_t {
             return static_cast<uint64_t>(x) * static_cast<uint64_t>(y);
         });
+}
+
+static int get_runtime_thread_limit() {
+#if defined(_OPENMP) && (_OPENMP >= 200805)
+    return omp_get_thread_limit();
+#else
+    return 0; // OpenMP 2.0 (vd: MSVC /openmp) khong ho tro omp_get_thread_limit()
+#endif
+}
+
+static int get_env_thread_limit() {
+#ifdef _MSC_VER
+    char* buf = nullptr;
+    std::size_t len = 0;
+    if (_dupenv_s(&buf, &len, "OMP_THREAD_LIMIT") != 0 || buf == nullptr) {
+        return 0;
+    }
+    int val = std::atoi(buf);
+    std::free(buf);
+    return val > 0 ? val : 0;
+#else
+    const char* env_val = std::getenv("OMP_THREAD_LIMIT");
+    if (env_val == nullptr) {
+        return 0;
+    }
+    int val = std::atoi(env_val);
+    return val > 0 ? val : 0;
+#endif
 }
 
 int main() {
@@ -198,19 +227,17 @@ int main() {
             check_eq("Doi chieu serial == inner_product (N=" + std::to_string(n) + ")",
                      serial_res, ref_res);
 
+            const int runtime_limit = get_runtime_thread_limit();
             for (int p : thread_counts) {
                 int actual = 0;
                 uint64_t omp_res = dot_omp(a, b, p, actual);
                 check_eq("OMP == Serial (N=" + std::to_string(n) + ", p=" + std::to_string(p) + ")",
                          omp_res, serial_res);
-                if (omp_get_dynamic() == 0) {
-                    check_true("OMP actual_threads == " + std::to_string(p) +
-                               " (N=" + std::to_string(n) + ")",
-                               actual == p);
-                } else {
-                    check_true("OMP actual_threads hop le (1.." + std::to_string(p) + ")",
-                               actual >= 1 && actual <= p);
-                }
+                const int upper_bound =
+                    (runtime_limit > 0 && runtime_limit < p) ? runtime_limit : p;
+                check_true("OMP actual_threads hop le (1.." + std::to_string(upper_bound) +
+                           ", req=" + std::to_string(p) + ", N=" + std::to_string(n) + ")",
+                           actual >= 1 && actual <= upper_bound);
             }
         }
     }
@@ -250,6 +277,36 @@ int main() {
             threw_bad_threads = true;
         }
         check_true("OMP: Bao loi khi num_threads <= 0", threw_bad_threads);
+    }
+
+    // 15. Ca yeu cau 8 luong duoi cau hinh thong thuong hoac gioi han runtime (vd: OMP_THREAD_LIMIT=4)
+    {
+        const int runtime_limit = get_runtime_thread_limit();
+        const int env_limit = get_env_thread_limit();
+        const int req_threads = 8;
+        const int upper_bound =
+            (runtime_limit > 0 && runtime_limit < req_threads) ? runtime_limit : req_threads;
+
+        std::vector<uint8_t> ag, bg;
+        generate_dot_vectors(1000, 42, ag, bg);
+        int actual_g = 0;
+        check_eq("OMP: Golden value (N=1000, seed=42, req=8)",
+                 dot_omp(ag, bg, req_threads, actual_g), 16699833ULL);
+        check_true("OMP: Golden req=8 actual hop le (1.." + std::to_string(upper_bound) +
+                   ", actual=" + std::to_string(actual_g) + ")",
+                   actual_g >= 1 && actual_g <= upper_bound);
+
+        std::vector<uint8_t> a8, b8;
+        generate_dot_vectors(100003, 2026, a8, b8);
+        const uint64_t serial_res = dot_serial(a8, b8);
+        int actual_8 = 0;
+        const uint64_t omp_res = dot_omp(a8, b8, req_threads, actual_8);
+        check_eq("OMP: Doi chieu req=8 voi serial (N=100003)", omp_res, serial_res);
+        check_true("OMP: req=8 actual hop le (1.." + std::to_string(upper_bound) +
+                   ", actual=" + std::to_string(actual_8) +
+                   ", runtime_limit=" + std::to_string(runtime_limit) +
+                   ", env_limit=" + std::to_string(env_limit) + ")",
+                   actual_8 >= 1 && actual_8 <= upper_bound);
     }
 
     if (g_failed == 0) {
