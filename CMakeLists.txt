@@ -62,6 +62,9 @@ add_executable(test_histogram tests/test_histogram.cpp)
 target_link_libraries(test_histogram PRIVATE histogram)
 apply_project_flags(test_histogram)
 add_test(NAME histogram_correctness COMMAND test_histogram)
+add_test(NAME histogram_thread_limit_4 COMMAND test_histogram)
+set_tests_properties(histogram_thread_limit_4 PROPERTIES ENVIRONMENT "OMP_DYNAMIC=FALSE;OMP_THREAD_LIMIT=4")
+add_test(NAME histogram_bench_smoke COMMAND histogram_bench --mode all --bins 64 --dist skewed --n 50021 --threads 4 --warmup 1 --reps 2)
 
 # Bộ kiểm thử tích vô hướng
 # Tắt main của CLI khi biên dịch cùng main của bộ test tích vô hướng.

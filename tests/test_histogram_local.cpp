@@ -334,13 +334,27 @@ static void test_actual_threads_and_memory() {
         std::cerr << "[FAIL] Sai uoc luong bo nho co padding: " << mem_pad << "\n";
         ++g_failed_tests;
     }
+
+    // Kiểm tra cách ly cache line 64-byte thực tế (cả căn chỉnh địa chỉ gốc lẫn stride)
+    for (int p : {1, 2, 4, 8, 16}) {
+        for (size_t b : {size_t{1}, size_t{3}, size_t{7}, size_t{8}, size_t{10},
+                         size_t{16}, size_t{63}, size_t{64}, size_t{129}, size_t{255}, size_t{256}}) {
+            ++g_total_tests;
+            if (!hist::verify_padded_cache_isolation(p, b)) {
+                std::cerr << "[FAIL] Khong dam bao cach ly cache line 64-byte cho p="
+                          << p << ", B=" << b << "\n";
+                ++g_failed_tests;
+                return;
+            }
+        }
+    }
 }
 
 // ----------------------------------------------------------------------------
-// Nhóm kiểm thử 6: Kiểm tra xử lý lỗi khi đầu vào không hợp lệ (B=0 hoặc p<=0)
+// Nhóm kiểm thử 6: Kiểm tra xử lý lỗi khi đầu vào không hợp lệ (B=0, B>256 hoặc p<=0)
 // ----------------------------------------------------------------------------
 static void test_invalid_inputs() {
-    std::cout << "[6/6] Dang chay test bat loi dau vao (B=0, requested_threads<=0)...\n";
+    std::cout << "[6/6] Dang chay test bat loi dau vao (B=0, B>256, requested_threads<=0)...\n";
 
     const std::vector<uint8_t> data = {1, 2, 3};
 
@@ -354,6 +368,19 @@ static void test_invalid_inputs() {
     }
     if (!caught_b0) {
         std::cerr << "[FAIL] Khong nem ngoai le khi num_bins == 0!\n";
+        ++g_failed_tests;
+    }
+
+    // Kiểm tra B = 257 (ngoài miền chung 1..256) phải ném std::invalid_argument
+    ++g_total_tests;
+    bool caught_b257 = false;
+    try {
+        (void)hist::compute_histogram_local(data, 257, 2);
+    } catch (const std::invalid_argument&) {
+        caught_b257 = true;
+    }
+    if (!caught_b257) {
+        std::cerr << "[FAIL] Khong nem ngoai le khi num_bins > 256!\n";
         ++g_failed_tests;
     }
 
