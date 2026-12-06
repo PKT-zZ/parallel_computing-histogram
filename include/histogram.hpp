@@ -5,7 +5,13 @@
 #include <vector>
 
 // ============================================================================
-// Giao diện dùng chung từ nhánh main (mi4364)
+// Giao diện dùng chung của nhóm (namespace mi4364)
+// Quy ước thống nhất cho cả 3 phiên bản (serial, atomic, local):
+//   - Đầu vào : std::vector<std::uint8_t> (giá trị 0..255); rỗng hợp lệ (N = 0).
+//   - Số bin B: 1..256; quy tắc ánh xạ bin = floor(x * B / 256).
+//   - Đầu ra  : Counts gồm đúng B bộ đếm 64-bit, tổng các bin bằng N.
+//   - Đa luồng: requested_threads >= 1; actual_threads ghi nhận kích thước đội
+//               OpenMP thực tế bên trong vùng song song (kể cả khi N = 0).
 // ============================================================================
 namespace mi4364 {
 
@@ -33,6 +39,19 @@ Counts histogram_atomic(const std::vector<std::uint8_t>& data,
                         int requested_threads,
                         int& actual_threads);
 
+// Phiên bản histogram cục bộ theo từng luồng rồi gộp tuần tự theo bin.
+// Dùng cùng miền bins (1..256) và quy tắc ánh xạ với bản tuần tự/atomic.
+Counts histogram_local(const std::vector<std::uint8_t>& data,
+                       std::size_t bins,
+                       int requested_threads);
+
+// Khi thành công, ghi kích thước đội OpenMP thực sự xử lý vòng đếm vào
+// actual_threads, kể cả khi đầu vào rỗng. Runtime có thể cấp ít luồng hơn yêu cầu.
+Counts histogram_local(const std::vector<std::uint8_t>& data,
+                       std::size_t bins,
+                       int requested_threads,
+                       int& actual_threads);
+
 // Skewed: ít nhất floor(0,9*n) số 0; phần còn lại sinh đều, sau đó xáo trộn.
 std::vector<std::uint8_t> generate_data(std::size_t n,
                                        Distribution distribution,
@@ -41,96 +60,58 @@ std::vector<std::uint8_t> generate_data(std::size_t n,
 }  // namespace mi4364
 
 // ============================================================================
-// Tệp: include/histogram.hpp
-// Tác giả: Thành viên 2 (Giao diện Histogram Cục bộ & Gộp)
-// Mô tả: Khai báo cấu trúc kết quả, hàm ánh xạ giá trị sang bin và giao diện
-//        các phiên bản tính Histogram (Tuần tự, Atomic, Cục bộ & Gộp).
+// Giao diện chi tiết cho Histogram Cục bộ & Gộp (namespace hist — Thành viên 2)
+// Phục vụ kiểm thử chuyên sâu (thời gian nội bộ, bộ nhớ O(p*B) và bản mở rộng
+// căn chỉnh cache line 64-byte chống false sharing theo Mục 7 kế hoạch).
 // ============================================================================
 namespace hist {
 
-// ----------------------------------------------------------------------------
-// Cấu trúc lưu trữ kết quả thực thi của các thuật toán Histogram song song
-// Mục đích: Trả về đồng thời mảng đếm bin, số thread thực tế OpenMP đã cấp
-//           và thời gian thực thi chính xác theo phạm vi đo quy định.
-// ----------------------------------------------------------------------------
+inline constexpr std::size_t CACHE_LINE_BYTES = 64;
+inline constexpr std::size_t U64_PER_CACHE_LINE = CACHE_LINE_BYTES / sizeof(std::uint64_t);
+
 struct HistogramResult {
-    // Mảng đếm kết quả có kích thước B; bins[b] là số phần tử rơi vào bin b
-    std::vector<uint64_t> bins;
-    // Số lượng thread thực tế được OpenMP cấp phát bên trong vùng song song
-    // (Có thể khác số thread yêu cầu do giới hạn phần cứng hoặc biến môi trường)
+    std::vector<std::uint64_t> bins;
     int actual_threads = 1;
-    // Tổng thời gian thực thi (đơn vị: giây), tính từ trước khi khởi tạo bộ đếm
-    // cho tới khi hoàn tất mảng kết quả cuối cùng (bao gồm cấp phát & gộp bin)
+    // Thời gian thực thi nội bộ (giây): bắt đầu ngay trước khởi tạo bộ đếm/mảng
+    // cục bộ và kết thúc sau khi hoàn tất gộp về mảng kết quả cuối cùng.
     double elapsed_seconds = 0.0;
 };
 
-// ----------------------------------------------------------------------------
-// Hàm nội tuyến (inline) tính chỉ số bin tương ứng cho một giá trị đầu vào x
-// Công thức theo đặc tả mục 2.1: bin = floor(x * B / 256)
-// Tham số:
-//   - x        : Giá trị phần tử kiểu uint8_t nằm trong đoạn [0, 255]
-//   - num_bins : Tổng số bin B (thường dùng 16, 64 hoặc 256)
-// Giá trị trả về: Chỉ số bin hợp lệ nằm trong đoạn [0, num_bins - 1]
-// ----------------------------------------------------------------------------
-inline size_t map_value_to_bin(uint8_t x, size_t num_bins) noexcept {
-    // Ép kiểu x sang size_t trước khi nhân với num_bins để tránh tràn số 8-bit,
-    // sau đó chia nguyên cho 256 (tương đương phép dịch phải >> 8 và lấy floor)
-    return (static_cast<size_t>(x) * num_bins) >> 8;
+// Công thức ánh xạ chuẩn: bin = floor(x * B / 256) với x thuộc [0, 255], B thuộc [1, 256].
+inline std::size_t map_value_to_bin(std::uint8_t x, std::size_t num_bins) noexcept {
+    return (static_cast<std::size_t>(x) * num_bins) >> 8;
 }
 
-// ----------------------------------------------------------------------------
-// [Thành viên 2] Phiên bản Histogram Cục bộ và Gộp (Local Histogram + Reduction)
-// Cơ chế: Mỗi thread đếm vào mảng cục bộ riêng O(B) nằm trong vùng nhớ O(P*B),
-//         đảm bảo không có xung đột ghi (data race). Sau khi mọi thread đếm xong,
-//         tiến hành gộp tuần tự từng bin về mảng kết quả chung.
-// Tham số:
-//   - data              : Mảng dữ liệu đầu vào gồm N phần tử uint8_t (0..255)
-//   - num_bins          : Số lượng bin B (phải >= 1)
-//   - requested_threads : Số thread mong muốn sử dụng (phải >= 1)
-// Giá trị trả về: Cấu trúc HistogramResult chứa mảng bins, actual_threads và thời gian
-// ----------------------------------------------------------------------------
+// Phiên bản Histogram Cục bộ tiêu chuẩn: bộ nhớ phụ trợ phẳng O(p * B),
+// đồng bộ đầy đủ trước khi gộp tuần tự theo bin; num_bins thuộc 1..256.
 HistogramResult compute_histogram_local(
-    const std::vector<uint8_t>& data,
-    size_t num_bins,
+    const std::vector<std::uint8_t>& data,
+    std::size_t num_bins,
     int requested_threads
 );
 
-// ----------------------------------------------------------------------------
-// [Thành viên 2 - Mở rộng tối ưu] Phiên bản Histogram Cục bộ có Padding chống False Sharing
-// Cơ chế: Tương tự compute_histogram_local, nhưng căn chỉnh độ dài mỗi hàng cục bộ
-//         thành bội số của kích thước cache line (64 bytes = 8 phần tử uint64_t)
-//         để 2 thread cạnh nhau không vô tình ghi chung 1 đường cache (false sharing).
-// ----------------------------------------------------------------------------
+// [Mở rộng Mục 7] Phiên bản Histogram Cục bộ cách ly cache line 64-byte:
+// Căn chỉnh cả địa chỉ gốc (64-byte aligned) lẫn bước nhảy hàng (bội số 8 uint64_t)
+// để mọi hàng cục bộ của các luồng khác nhau luôn nằm trên các cache line rời nhau.
 HistogramResult compute_histogram_local_padded(
-    const std::vector<uint8_t>& data,
-    size_t num_bins,
+    const std::vector<std::uint8_t>& data,
+    std::size_t num_bins,
     int requested_threads
 );
 
-// ----------------------------------------------------------------------------
-// [Thành viên 2 - Hàm phụ trợ phân tích] Tính lượng bộ nhớ phụ trợ (byte)
-// mà thuật toán Histogram Cục bộ tiêu tốn theo công thức O(P * B)
-// ----------------------------------------------------------------------------
-size_t estimate_local_memory_bytes(
+// Tính chính xác lượng bộ nhớ phụ trợ (byte) cấp phát cho mảng histogram cục bộ
+// với p = num_threads luồng thực tế và B = num_bins.
+std::size_t estimate_local_memory_bytes(
     int num_threads,
-    size_t num_bins,
+    std::size_t num_bins,
     bool use_padding = false
 ) noexcept;
 
-// ----------------------------------------------------------------------------
-// [Giao diện dự phòng tích hợp với Thành viên 1]
-// Khi ghép nhánh với Thành viên 1, các tệp src/histogram_serial.cpp và
-// src/histogram_atomic.cpp sẽ định nghĩa hai hàm dưới đây.
-// ----------------------------------------------------------------------------
-HistogramResult compute_histogram_serial(
-    const std::vector<uint8_t>& data,
-    size_t num_bins
-);
-
-HistogramResult compute_histogram_atomic(
-    const std::vector<uint8_t>& data,
-    size_t num_bins,
-    int requested_threads
+// Kiểm chứng bố trí bộ nhớ của chế độ padded cho cấu hình (num_threads, num_bins):
+// trả về true nếu địa chỉ gốc căn chỉnh 64-byte và không có 2 luồng nào chạm chung cache line.
+bool verify_padded_cache_isolation(
+    int num_threads,
+    std::size_t num_bins
 );
 
 }  // namespace hist
