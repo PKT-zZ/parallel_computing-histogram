@@ -16,14 +16,22 @@ enum class Distribution {
     Skewed,
 };
 
-// bins: 1..256; bin = floor(x * bins / 256). Đầu vào rỗng trả bins số 0.
+// Số bin hợp lệ từ 1 đến 256. Ánh xạ bằng floor(x * bins / 256).
+// Đầu vào rỗng trả đúng bins bộ đếm 64 bit bằng 0.
 Counts histogram_serial(const std::vector<std::uint8_t>& data,
                         std::size_t bins);
 
-// requested_threads phải dương.
+// Dùng cùng quy tắc bin với bản tuần tự. requested_threads phải dương.
 Counts histogram_atomic(const std::vector<std::uint8_t>& data,
                         std::size_t bins,
                         int requested_threads);
+
+// Khi thành công, ghi kích thước đội OpenMP thực sự xử lý vòng đếm vào
+// actual_threads, kể cả khi đầu vào rỗng. Runtime có thể cấp ít luồng hơn yêu cầu.
+Counts histogram_atomic(const std::vector<std::uint8_t>& data,
+                        std::size_t bins,
+                        int requested_threads,
+                        int& actual_threads);
 
 // Skewed: ít nhất floor(0,9*n) số 0; phần còn lại sinh đều, sau đó xáo trộn.
 std::vector<std::uint8_t> generate_data(std::size_t n,

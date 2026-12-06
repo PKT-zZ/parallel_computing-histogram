@@ -5,6 +5,7 @@
 #include <exception>
 #include <iostream>
 #include <numeric>
+#include <omp.h>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -76,6 +77,34 @@ void test_loop_partitioning() {
     expected[0] = 3;
     expected[1] = 1;
     check_counts({0, 1, 15, 255, 16}, 16, expected);
+}
+
+void test_atomic_actual_threads() {
+    constexpr int requested_threads = 8;
+    const std::vector<std::uint8_t> data = {0, 85, 86, 170, 171, 255};
+    const mi4364::Counts expected = {2, 2, 2};
+    int actual_threads = 0;
+
+    require(mi4364::histogram_atomic(data, 3, 1, actual_threads) == expected,
+            "atomic overload differs from hand-calculated counts");
+    require(actual_threads == 1, "a one-thread request must report one thread");
+
+    actual_threads = 0;
+    require(mi4364::histogram_atomic(data, 3, requested_threads, actual_threads) ==
+                expected,
+            "atomic overload miscounts with multiple requested threads");
+    // Đặt OMP_THREAD_LIMIT=2 trước khi chạy test để thử actual khác requested.
+    const int max_team_size = std::min(requested_threads, omp_get_thread_limit());
+    require(actual_threads >= 1 && actual_threads <= max_team_size,
+            "reported team size is outside the OpenMP bounds");
+    std::cout << "Atomic requested " << requested_threads
+              << " threads, actual " << actual_threads << ".\n";
+
+    actual_threads = 0;
+    require(mi4364::histogram_atomic({}, 3, 1, actual_threads) ==
+                mi4364::Counts(3, 0) &&
+                actual_threads == 1,
+            "empty atomic input must report the team size and zero counts");
 }
 
 void test_generator_and_contention() {
@@ -155,6 +184,7 @@ int main() {
     try {
         test_hand_calculated_cases();
         test_loop_partitioning();
+        test_atomic_actual_threads();
         test_generator_and_contention();
         test_invalid_arguments();
         std::cout << "All histogram tests passed.\n";
