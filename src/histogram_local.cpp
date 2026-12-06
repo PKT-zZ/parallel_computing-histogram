@@ -150,7 +150,7 @@ static HistogramResult compute_histogram_local_impl(
         // Do chi phí xử lý mỗi phần tử là như nhau, static scheduling giảm thiểu chi phí điều phối
         // và tối ưu tính cục bộ cache (spatial locality) khi đọc raw_data tuần tự
         #pragma omp for schedule(static)
-        for (size_t i = 0; i < n; ++i) {
+        for (std::ptrdiff_t i = 0; i < static_cast<std::ptrdiff_t>(n); ++i) {
             // Ánh xạ giá trị uint8_t sang chỉ số bin: floor(x * B / 256)
             const size_t bin_idx = map_value_to_bin(raw_data[i], num_bins);
             // Tăng bộ đếm cục bộ của riêng thread này (không cần atomic, không tranh chấp)

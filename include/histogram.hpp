@@ -1,21 +1,43 @@
+#pragma once
+
+#include <cstddef>
+#include <cstdint>
+#include <vector>
+
+// ============================================================================
+// Giao diện dùng chung từ nhánh main (mi4364)
+// ============================================================================
+namespace mi4364 {
+
+using Counts = std::vector<std::uint64_t>;
+
+enum class Distribution {
+    Uniform,
+    Skewed,
+};
+
+// bins: 1..256; bin = floor(x * bins / 256). Đầu vào rỗng trả bins số 0.
+Counts histogram_serial(const std::vector<std::uint8_t>& data,
+                        std::size_t bins);
+
+// requested_threads phải dương.
+Counts histogram_atomic(const std::vector<std::uint8_t>& data,
+                        std::size_t bins,
+                        int requested_threads);
+
+// Skewed: ít nhất floor(0,9*n) số 0; phần còn lại sinh đều, sau đó xáo trộn.
+std::vector<std::uint8_t> generate_data(std::size_t n,
+                                       Distribution distribution,
+                                       std::uint64_t seed);
+
+}  // namespace mi4364
+
 // ============================================================================
 // Tệp: include/histogram.hpp
-// Tác giả: Thành viên 2 (Giao diện dùng chung cho toàn nhóm tích hợp)
+// Tác giả: Thành viên 2 (Giao diện Histogram Cục bộ & Gộp)
 // Mô tả: Khai báo cấu trúc kết quả, hàm ánh xạ giá trị sang bin và giao diện
 //        các phiên bản tính Histogram (Tuần tự, Atomic, Cục bộ & Gộp).
 // ============================================================================
-
-// Tránh việc tệp header bị include nhiều lần trong cùng một đơn vị biên dịch
-#pragma once
-
-// Cung cấp các kiểu số nguyên có kích thước cố định (uint8_t, uint64_t)
-#include <cstdint>
-// Cung cấp kiểu size_t để biểu diễn kích thước mảng và chỉ số không âm
-#include <cstddef>
-// Cung cấp cấu trúc mảng động std::vector để lưu trữ dữ liệu đầu vào và kết quả bin
-#include <vector>
-
-// Định nghĩa không gian tên chung của đồ án để tránh xung đột tên hàm/biến
 namespace hist {
 
 // ----------------------------------------------------------------------------
@@ -103,4 +125,4 @@ HistogramResult compute_histogram_atomic(
     int requested_threads
 );
 
-} // namespace hist
+}  // namespace hist

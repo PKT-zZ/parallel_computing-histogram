@@ -1,1 +1,14 @@
-build/
+/build/
+/build-*/
+/.vs/
+/results/*.tmp
+*.obj
+*.o
+*.exe
+*.a
+*.lib
+*.dll
+*.pdb
+
+.idea/
+.vscode/
