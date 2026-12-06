@@ -56,6 +56,8 @@ add_executable(test_dot tests/test_dot.cpp src/dot_product.cpp)
 target_compile_definitions(test_dot PRIVATE DOT_PRODUCT_NO_MAIN)
 target_link_libraries(test_dot PRIVATE OpenMP::OpenMP_CXX)
 add_test(NAME dot_product_correctness COMMAND test_dot)
+add_test(NAME dot_product_thread_limit_4 COMMAND test_dot)
+set_tests_properties(dot_product_thread_limit_4 PROPERTIES ENVIRONMENT "OMP_DYNAMIC=FALSE;OMP_THREAD_LIMIT=4")
 
 # Bộ kiểm thử Histogram cục bộ & gộp của Thành viên 2
 add_executable(test_histogram_local

@@ -212,7 +212,7 @@ static ModeStats run_mode_benchmark(const std::string& mode,
     std::vector<double> times_ms;
     times_ms.reserve(reps);
     uint64_t final_result = 0;
-    int last_actual_threads = 1;
+    int consistent_actual_threads = 1;
 
     for (std::size_t r = 1; r <= reps; ++r) {
         int actual_threads = 1;
@@ -228,13 +228,18 @@ static ModeStats run_mode_benchmark(const std::string& mode,
 
         if (r == 1) {
             final_result = result;
-            last_actual_threads = actual_threads;
+            consistent_actual_threads = actual_threads;
         } else {
             if (result != final_result) {
                 throw std::runtime_error("Ket qua khong on dinh giua cac lan lap.");
             }
-            if (actual_threads != last_actual_threads) {
-                last_actual_threads = actual_threads;
+            if (actual_threads != consistent_actual_threads) {
+                throw std::runtime_error(
+                    "So luong thuc te (actual_threads) thay doi giua cac luot do trong cung cau hinh "
+                    "(luot 1=" + std::to_string(consistent_actual_threads) +
+                    ", luot " + std::to_string(r) + "=" + std::to_string(actual_threads) +
+                    "). Can tach cau hinh hoac do lai (kiem tra OMP_DYNAMIC=FALSE / OMP_THREAD_LIMIT) "
+                    "truoc khi tinh median va efficiency.");
             }
         }
 
@@ -266,7 +271,7 @@ static ModeStats run_mode_benchmark(const std::string& mode,
     if (mode != "serial") {
         std::cout << " threads_req=" << threads_req;
     }
-    std::cout << " threads=" << last_actual_threads
+    std::cout << " threads=" << consistent_actual_threads
               << " warmup=" << warmup
               << " reps=" << reps
               << " result=" << final_result
@@ -278,7 +283,7 @@ static ModeStats run_mode_benchmark(const std::string& mode,
     ModeStats stats;
     stats.mode = mode;
     stats.threads_req = (mode == "serial" ? 1 : threads_req);
-    stats.actual_threads = last_actual_threads;
+    stats.actual_threads = consistent_actual_threads;
     stats.result = final_result;
     stats.median_ms = median_ms;
     stats.min_ms = *mm.first;
