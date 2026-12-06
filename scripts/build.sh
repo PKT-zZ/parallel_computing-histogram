@@ -24,4 +24,4 @@ cmake --build "${BUILD_DIR}" --config Release
 
 echo "=== [3/3] Dang chay bo kiem thu bang CTest ==="
 # Chạy toàn bộ test đã đăng ký và hiển thị log chi tiết
-ctest --test-dir "${BUILD_DIR}" --output-on-failure -V
+ctest --test-dir "${BUILD_DIR}" -C Release --output-on-failure
