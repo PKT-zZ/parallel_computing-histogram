@@ -1,11 +1,3 @@
-# Thiết kế song song PCAM — Tích vô hướng (Dot Product)
-
-> **Học phần:** Tính toán song song (MI4364) — Chủ đề 4 (Bài chung)  
-> **Phụ trách:** Thành viên 3 (`BaDung23`)  
-> **Mã nguồn liên quan:** `src/dot_product.cpp`, `tests/test_dot.cpp`
-
----
-
 ## 1. Phát biểu bài toán và đặc tả dữ liệu
 
 Cho hai vector số nguyên không dấu 8-bit $a, b \in \{0, 1, \dots, 255\}^N$ (`std::vector<uint8_t>`), sinh tất định từ cùng một `seed` (`std::mt19937` trong `generate_dot_vectors`). Cần tính chính xác tổng tích vô hướng:
