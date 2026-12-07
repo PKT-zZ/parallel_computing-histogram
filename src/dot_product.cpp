@@ -50,9 +50,8 @@ uint64_t dot_serial(const std::vector<uint8_t>& a,
     return sum;
 }
 
-// Ban song song OpenMP reduction (Tuan 2)
-// Moi thread tinh tong cuc bo tren doan chi so duoc chia (schedule static)
-// roi OpenMP reduction(+:sum) gop cac partial sum thanh scalar uint64_t duy nhat.
+// Mỗi luồng tính tổng riêng trên đoạn chỉ số được giao.
+// OpenMP gộp các tổng riêng vào sum bằng reduction(+:sum).
 uint64_t dot_omp(const std::vector<uint8_t>& a,
                  const std::vector<uint8_t>& b,
                  int num_threads,

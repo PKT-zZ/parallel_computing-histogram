@@ -1,28 +1,37 @@
 # Histogram và tích vô hướng song song
 
-Bài tập lớn MI4364 — Tính toán song song, sử dụng C++17 và OpenMP.
+Bài tập lớn MI4364 – Tính toán song song triển khai và kiểm thử hai bài toán bằng C++17 và OpenMP. Dự án so sánh bản tuần tự với các bản song song để xem hiệu năng thay đổi thế nào theo kích thước dữ liệu và số luồng. Bài histogram khảo sát thêm số bin và mức độ tập trung của dữ liệu. Bài tích vô hướng khảo sát khả năng tăng tốc bằng OpenMP reduction.
 
-Các thành phần hiện có:
+## Các thuật toán
 
-- Histogram tuần tự (`histogram_serial`), histogram song song dùng `atomic` (`histogram_atomic`) và histogram cục bộ rồi gộp (`histogram_local`).
-- Bộ sinh dữ liệu histogram theo phân phối đều (`Uniform`) hoặc lệch (`Skewed`, ít nhất `floor(0.9*N)` phần tử bằng 0) với seed để tái lập.
-- Tích vô hướng tuần tự (`dot_serial`) và song song dùng OpenMP `reduction` (`dot_omp`).
-- Kiểm thử tính đúng và tích hợp cho cả hai bài toán (bao gồm kiểm tra giới hạn luồng `OMP_THREAD_LIMIT=4`), cùng CLI đo thời gian (`histogram_bench`, `dot_product`) và script build (`scripts/build.ps1`, `scripts/build.sh`).
+Histogram là bảng thống kê số phần tử thuộc từng khoảng giá trị (bin).
 
-## Cấu trúc
+| Bài toán | Phương án | Cách thực hiện |
+|---|---|---|
+| Histogram | Serial | Một luồng duyệt mảng và tăng bộ đếm của bin tương ứng. |
+| Histogram | Atomic | Nhiều luồng cập nhật chung một histogram. OpenMP atomic bảo vệ từng phép tăng. |
+| Histogram | Local + Merge | Mỗi luồng đếm vào một hàng riêng. Sau khi đếm xong, chương trình cộng các hàng theo từng bin. |
+| Histogram | Padded | Bản mở rộng của Local + Merge, căn địa chỉ đầu và bước nhảy giữa các hàng theo 64 byte để hạn chế false sharing (chia sẻ giả) trên máy có cache line 64 byte. |
+| Tích vô hướng | Serial | Một luồng cộng dồn tích của từng cặp phần tử. |
+| Tích vô hướng | OpenMP reduction | Mỗi luồng tính tổng cục bộ. OpenMP kết hợp các tổng đó thành kết quả cuối. |
+
+Histogram hỗ trợ `B=1..256`, ánh xạ giá trị `x` vào bin `floor(x * B / 256)` và dùng bộ đếm 64 bit. Tích vô hướng cũng dùng số nguyên 64 bit để tích lũy kết quả.
+
+## Cấu trúc repository
 
 ```text
 .
 ├── CMakeLists.txt
 ├── CONTRIBUTIONS.md
-├── include/histogram.hpp
+├── include/
+│   └── histogram.hpp           # API histogram
 ├── src/
+│   ├── generate_data.cpp       # Bộ sinh dữ liệu histogram
 │   ├── histogram_serial.cpp
 │   ├── histogram_atomic.cpp
-│   ├── histogram_local.cpp
-│   ├── histogram_bench.cpp
-│   ├── generate_data.cpp
-│   └── dot_product.cpp
+│   ├── histogram_local.cpp     # Local + Merge và Padded
+│   ├── histogram_bench.cpp     # CLI histogram
+│   └── dot_product.cpp         # Bộ sinh dữ liệu, thuật toán và CLI tích vô hướng
 ├── tests/
 │   ├── test_histogram.cpp
 │   ├── test_histogram_local.cpp
@@ -35,76 +44,115 @@ Các thành phần hiện có:
     └── pcam_dot_product.md
 ```
 
+## Dữ liệu thực nghiệm
+
+Hai chương trình tự sinh dữ liệu trong bộ nhớ. Người chạy có thể bắt đầu ngay sau khi build.
+
+- **Histogram** sinh mảng `N` phần tử trong khoảng 0–255. Với `uniform`, các giá trị được sinh theo phân phối đều. Với `skewed`, chương trình đặt trước `floor(0,9 × N)` phần tử bằng 0, sinh đều phần còn lại rồi xáo trộn mảng. Hai phân phối giúp so sánh khi bộ đếm được cập nhật phân tán và khi phần lớn cập nhật dồn vào bin 0.
+- **Tích vô hướng** sinh hai vector độ dài `N` với các phần tử trong khoảng 0–255.
+
+Dùng `--n` để chọn kích thước, `--seed` để chọn seed và `--dist` để chọn phân phối histogram. Chế độ `all` của histogram và `both` của tích vô hướng sinh đầu vào một lần trước khi bắt đầu đo thời gian và dùng chung đầu vào cho các phương án so sánh.
+
+Để tái lập kết quả, ghi lại commit, seed, tham số và môi trường đo. Với histogram, cách cài đặt phân phối và xáo trộn của thư viện chuẩn C++ có thể ảnh hưởng đến dãy dữ liệu sinh ra. Hãy dùng cùng toolchain khi cần tái tạo đúng dãy. Có thể sinh lại các mảng đầu vào lớn từ lệnh đã lưu.
+
+## Chuẩn bị môi trường
+
+Quy trình chính trên Windows dùng Git, GCC/MinGW-w64 hỗ trợ C++17 và OpenMP, CMake, CTest và Ninja. CMakeLists.txt khai báo tối thiểu CMake 3.16 để cấu hình dự án. Quy trình dưới đây cần **CMake và CTest từ 3.20** để dùng `ctest --test-dir`.
+
+Kiểm tra đường dẫn và phiên bản các công cụ trong PowerShell.
+
+```powershell
+Get-Command g++, cmake, ninja, ctest | Select-Object Name, Source
+g++ --version
+cmake --version
+ninja --version
+ctest --version
+```
+
+Nếu các lệnh đã trỏ đến đúng bộ công cụ và chạy bình thường, có thể chuyển thẳng sang bước build. Nếu PowerShell chưa nhận lệnh, đang dùng sai toolchain hoặc chương trình báo thiếu DLL, kiểm tra lại PATH. Đoạn sau ưu tiên thư mục `bin` của MinGW trong phiên hiện tại. Thay đường dẫn ví dụ bằng vị trí trên máy. Nếu CMake, CTest hoặc Ninja được cài riêng, kiểm tra cả đường dẫn của các công cụ đó.
+
+```powershell
+$mingwBin = (Resolve-Path -LiteralPath 'C:\mingw64\bin').Path
+$env:Path = "$mingwBin;$env:Path"
+```
+
+Để dùng lâu dài, tìm **Edit environment variables for your account** trong Windows, chọn `Path` trong **User variables**, rồi thêm thư mục `bin` nếu mục đó chưa có. Mở PowerShell mới và chạy lại `Get-Command`. Nếu máy có nhiều bản MinGW, kiểm tra đường dẫn compiler thực tế và dùng PATH theo phiên để ưu tiên bộ cần dùng. Khi đổi compiler, hãy cấu hình trong thư mục build mới.
+
+Nếu executable báo thiếu DLL hoặc CTest báo `0xc0000135`, kiểm tra CMake đã chọn compiler nào trong `build/CMakeCache.txt`. Đưa thư mục `bin` của **chính bộ MinGW đó** vào PATH của terminal chạy test. Sau khi cập nhật User PATH, mở terminal mới trước khi chạy lại. DLL runtime phải đến từ cùng toolchain với compiler.
+
 ## Build và kiểm thử
 
-Cần CMake từ 3.16, trình biên dịch hỗ trợ C++17 và OpenMP (GCC/Clang hoặc MSVC VS 2019 16.9+ / VS 2022 với `/openmp:llvm`), cùng công cụ build tương ứng. Chạy tại thư mục gốc repo:
+Mở PowerShell tại thư mục gốc dự án, nơi có tệp `CMakeLists.txt`.
 
-```sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+```powershell
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build --config Release
 ctest --test-dir build -C Release --output-on-failure
 ```
 
-Với Ninja, thêm `-G Ninja` vào lệnh cấu hình CMake (nên dùng thư mục build riêng như `build-ninja` nếu `build/` đã cấu hình bằng generator khác).
+Với Ninja thường, hai executable benchmark nằm trong `build\`. Generator nhiều cấu hình như Visual Studio thường đặt bản Release trong `build\Release\`. Nếu thư mục build đã dùng generator khác, chọn một thư mục mới bằng `-B` và dùng cùng thư mục đó ở bước build, CTest và khi gọi executable.
 
-Hoặc dùng script tự động:
+Có thể dùng `.\scripts\build.ps1 -Generator Ninja -BuildDir build` cho cùng quy trình Windows. Tùy chọn `-ForceFallback` dùng `g++` để chạy hai bộ kiểm thử histogram. Muốn kiểm cả hai bài và chạy đủ sáu ca, dùng quy trình CMake và CTest.
 
-- **Windows PowerShell:** `.\scripts\build.ps1` (hỗ trợ `-BuildDir`, `-Generator`, `-ForceFallback`; tự kiểm tra `$LASTEXITCODE` ở mọi bước và tự chọn thư mục build riêng khi đổi generator).
-- **Linux / macOS / MSYS2 / WSL:** `./scripts/build.sh`
+Trên Linux, với GCC có OpenMP và CMake/CTest phù hợp, chạy `bash scripts/build.sh` từ gốc repo. Để dùng đúng thư mục theo quy trình Ninja ở trên, có thể chọn `-G Ninja` khi cấu hình. Executable trên Linux dùng dạng `./build/histogram_bench` và `./build/dot_product`. Quy trình chính được kiểm với GCC/MinGW trên Windows. Bản tích hợp `db25422` cũng đã được kiểm trên Debian 13 với GCC và Ninja.
 
-CTest chạy 6 bộ kiểm thử:
+### Sáu bộ kiểm thử CTest
 
-1. `histogram_correctness` — kiểm thử tích hợp đối chiếu từng bin `serial == atomic == local` trên dữ liệu biên, rỗng, không chia hết số luồng, `Uniform`/`Skewed` và tham số sai.
-2. `histogram_thread_limit_4` — chạy lại `test_histogram` với `OMP_DYNAMIC=FALSE;OMP_THREAD_LIMIT=4` để kiểm tra `actual_threads` khi runtime giới hạn đội luồng.
-3. `histogram_bench_smoke` — kiểm tra CLI chung `histogram_bench --mode all` gọi cả 3 bản trên cùng dữ liệu.
-4. `dot_product_correctness` — kiểm thử tính đúng tích vô hướng tuần tự và OpenMP reduction.
-5. `dot_product_thread_limit_4` — kiểm thử giới hạn luồng `OMP_THREAD_LIMIT=4` cho tích vô hướng.
-6. `TestHistogramLocal` — kiểm thử chuyên sâu bản `local`, công thức bộ nhớ `O(p × B)` và cách ly cache line 64-byte của bản mở rộng `padded`.
+| Ca kiểm thử | Nội dung |
+|---|---|
+| `histogram_correctness` | So từng bin của Serial, Atomic và Local trên dữ liệu tính tay, dữ liệu sinh và các trường hợp biên. |
+| `histogram_thread_limit_4` | Chạy lại bộ histogram dưới `OMP_THREAD_LIMIT=4` để kiểm số luồng thực tế. |
+| `histogram_bench_smoke` | Chạy nhanh CLI histogram ở chế độ `all` và đối chiếu ba phương án. |
+| `dot_product_correctness` | Kiểm tích vô hướng tuần tự và OpenMP, gồm trường hợp biên và tổng vượt phạm vi 32 bit. |
+| `dot_product_thread_limit_4` | Chạy lại bộ tích vô hướng dưới `OMP_THREAD_LIMIT=4`. |
+| `TestHistogramLocal` | Đối chiếu Local và Padded, kiểm vùng nhớ phụ trợ và cách ly theo cache line 64 byte. |
 
-Build và kiểm tra riêng histogram:
-
-```sh
-cmake --build build --config Release --target test_histogram test_histogram_local histogram_bench
-ctest --test-dir build -C Release -R "histogram|TestHistogramLocal" --output-on-failure
-```
-
-## Quy ước histogram
-
-Giao diện công khai thống nhất nằm trong [`include/histogram.hpp`](include/histogram.hpp), thuộc namespace `mi4364` (và các hàm chi tiết/mở rộng của bản local thuộc namespace `hist`):
-
-- Đầu vào là `std::vector<std::uint8_t>`, giá trị 0–255.
-- Số bin hợp lệ thống nhất cho cả 3 bản (`serial`, `atomic`, `local`): `1..256`; ánh xạ `bin = floor(value * bins / 256)`.
-- Đầu ra `Counts` là `std::vector<std::uint64_t>` gồm đúng `bins` bộ đếm; tổng bằng số phần tử đầu vào `N`.
-- Đầu vào rỗng (`N = 0`) trả về `bins` bộ đếm bằng 0; các hàm song song vẫn ghi nhận `actual_threads` thực tế của đội OpenMP khi dùng overload 4 tham số. `requested_threads` phải dương.
-- `Uniform`: sinh giá trị đều trên 0–255. `Skewed`: ép `floor(0.9*N)` phần tử bằng 0, sinh đều phần còn lại rồi xáo trộn.
-- Cùng tham số và cùng cách cài đặt thư viện chuẩn C++ cho cùng dữ liệu sinh. Khi so sánh thuật toán, sinh dữ liệu một lần ngoài vùng bấm giờ để cả 3 bản chạy trên cùng mảng đầu vào.
-
-Thiết kế PCAM, đồng bộ, chi phí bộ nhớ `O(p × B)` và các giả thuyết hiệu năng được mô tả trong [`docs/pcam_histogram.md`](docs/pcam_histogram.md).
-
-## Chạy CLI histogram (`histogram_bench`)
-
-CLI hỗ trợ `--mode serial|atomic|local|padded|all`, `--bins <1..256>`, `--dist uniform|skewed`, `--threads <p>`, `--n <N>`, `--seed <seed>`, `--warmup <w>`, `--reps <r>` và `--info`.
-
-Ví dụ trên PowerShell (Visual Studio Release):
+Kết quả mong đợi là `100% tests passed, 0 tests failed out of 6`. Dùng `-R` để chọn ca theo tên. Thêm `-V` để xem chi tiết cả khi test thành công, hoặc `--output-on-failure` để xem đầu ra của ca bị lỗi.
 
 ```powershell
-.\build\Release\histogram_bench.exe --info
-.\build\Release\histogram_bench.exe --mode all --bins 64 --dist skewed --threads 4 --n 1000000 --seed 42 --warmup 1 --reps 5
+ctest --test-dir build -C Release -R '^histogram_correctness$' --output-on-failure
+ctest --test-dir build -C Release -R '^dot_product_thread_limit_4$' -V
 ```
 
-Chế độ `all` sinh dữ liệu một lần trước khi bấm giờ, chạy lần lượt `serial`, `atomic`, `local`, đối chiếu từng bin trùng khớp hoàn toàn, kiểm tra tính nhất quán của `actual_threads` giữa các lượt đo và in `median_ms`, `iqr_ms`, `min_ms`, `max_ms`, `speedup`, `efficiency`.
+Bộ test có sẵn hai ví dụ tính tay.
 
-## Chạy tích vô hướng (`dot_product`)
+- Histogram với `[0, 15, 16, 255]` và `B=16` cho bin 0 bằng 2, bin 1 và bin 15 bằng 1. Các bin còn lại bằng 0.
+- Tích vô hướng của `[1, 2, 3]` và `[4, 5, 6]` bằng `1×4 + 2×5 + 3×6 = 32`.
 
-CLI hỗ trợ `--mode serial|omp|both`, `--threads`, `--n`, `--seed`, `--warmup`, `--reps` và `--info`.
+## Chạy benchmark
 
-Ví dụ trên PowerShell, với bản build Ninja:
+Các lệnh sau dùng executable của Ninja trong `build\`. Cấu hình mẫu dành cho chạy thử và kiểm tra đầu ra.
 
 ```powershell
+.\build\histogram_bench.exe --info
 .\build\dot_product.exe --info
-.\build\dot_product.exe --mode both --threads 4 --n 1000000 --seed 42 --warmup 1 --reps 5
+
+.\build\histogram_bench.exe --mode all --n 100000 --bins 64 --dist uniform --threads 2 --seed 42 --warmup 1 --reps 5
+.\build\histogram_bench.exe --mode all --n 100000 --bins 64 --dist skewed --threads 2 --seed 42 --warmup 1 --reps 5
+.\build\dot_product.exe --mode both --n 100000 --threads 2 --seed 42 --warmup 1 --reps 5
 ```
 
-Với Visual Studio, executable Release nằm trong `build/Release/`. Trên Linux, dùng `./build/dot_product`.
+| Tham số | Ý nghĩa |
+|---|---|
+| `--mode` | Histogram dùng `serial`, `atomic`, `local`, `padded` hoặc `all` để so sánh Serial, Atomic và Local. Tích vô hướng dùng `serial`, `omp` hoặc `both`. |
+| `--n`, `--seed` | Kích thước đầu vào và seed của bộ sinh. |
+| `--threads` | Số luồng yêu cầu cho phương án song song. Serial dùng một luồng. |
+| `--warmup`, `--reps` | Số lượt làm nóng và số lượt đo. Có thể đặt warm-up bằng 0, còn số lượt đo phải từ 1. |
+| `--info` | In compiler, phiên bản OpenMP theo macro `_OPENMP` và thông tin runtime. |
+| `--bins`, `--dist` | Riêng histogram. Chọn `1..256` bin và phân phối `uniform` hoặc `skewed`. |
 
-Thiết kế PCAM cho tích vô hướng nằm trong [`docs/pcam_dot_product.md`](docs/pcam_dot_product.md).
+## Đọc kết quả
+
+| Dòng | Nội dung |
+|---|---|
+| `run` | Một lượt đo. `threads_req` là số luồng yêu cầu, `threads` là số luồng thực tế, `time_ms` là thời gian thuật toán tính bằng mili giây. Histogram in `total` và `bin0`. Tích vô hướng in `result`. Các lượt warm-up không được tính vào kết quả đo. |
+| `summary` | Median là trung vị. Min và Max là thời gian nhỏ nhất và lớn nhất. Histogram còn in IQR, tức chênh lệch giữa tứ phân vị trên và dưới. |
+| `compare` | Trong chế độ so sánh, `match=1` xác nhận kết quả song song khớp bản tuần tự. Speedup bằng median tuần tự chia median song song. Efficiency bằng speedup chia số luồng thực tế. |
+
+Đồng hồ `time_ms` bao quanh lời gọi thuật toán. Với histogram, khoảng này gồm khởi tạo bộ đếm, đếm và gộp nếu có. Thời gian tổng của cả tiến trình còn gồm các bước như khởi động, sinh dữ liệu, warm-up, kiểm tra và in kết quả. CLI hiện xuất thời gian thuật toán theo từng lượt.
+
+## Thiết kế và đóng góp
+
+- [PCAM histogram](docs/pcam_histogram.md)
+- [PCAM tích vô hướng](docs/pcam_dot_product.md)
+- [Lịch sử và phân công đóng góp](CONTRIBUTIONS.md)
