@@ -1,5 +1,7 @@
 /build/
 /build-*/
+/CMakeCache.txt
+/CMakeFiles/
 /.vs/
 /results/*.tmp
 *.obj

@@ -1,90 +1,57 @@
-## 1. Phát biểu bài toán và đặc tả dữ liệu
+# Thiết kế PCAM cho tích vô hướng
 
-Cho hai vector số nguyên không dấu 8-bit $a, b \in \{0, 1, \dots, 255\}^N$ (`std::vector<uint8_t>`), sinh tất định từ cùng một `seed` (`std::mt19937` trong `generate_dot_vectors`). Cần tính chính xác tổng tích vô hướng:
+## Bài toán
+
+Cho hai vector `a` và `b` cùng độ dài `N`, mỗi phần tử là một số nguyên từ 0 đến 255. Hàm `generate_dot_vectors` dùng một bộ sinh `std::mt19937` khởi tạo từ seed để sinh cả hai vector. Tích vô hướng là tổng các tích theo cặp chỉ số.
 
 $$S = \sum_{i=0}^{N-1} a[i] \cdot b[i]$$
 
-- **Kiểu dữ liệu & tránh tràn số:**
-  - Tích từng phần tử `static_cast<uint32_t>(pa[i]) * static_cast<uint32_t>(pb[i])` có giá trị tối đa $255 \times 255 = 65\,025$ (nằm gọn trong `uint32_t`, thuận lợi cho auto-vectorization/SIMD).
-  - Tổng tích lũy dùng `uint64_t` (`0 .. 18,446,744,073,709,551,615`), đảm bảo không tràn số nguyên 32-bit ngay cả khi $N \ge 10^8$ (với $N = 10^8$ toàn `255`, $S = 6.5025 \times 10^{12} \ll 2^{64}-1$).
-- **Biến chỉ số vòng lặp:** Dùng `long long i` (có dấu) để tương thích cả OpenMP 2.0 (MSVC `/openmp`) lẫn OpenMP 3.0+ (GCC/Clang).
+Mỗi tích có giá trị tối đa `65.025` và được tính bằng `uint32_t`. Hai phiên bản cộng dồn bằng `uint64_t`. Chẳng hạn, với `N = 100.000` và mọi phần tử bằng `255`, kết quả `6.502.500.000` vượt giới hạn 32 bit nhưng vẫn nằm trong miền của `uint64_t`.
 
----
+## Partitioning — Phân rã bài toán
 
-## 2. Phân tích thiết kế theo mô hình PCAM
+Chia công việc theo chỉ số `i`. Mỗi lượt lặp đọc `a[i]`, `b[i]` và tính một tích. Các phép nhân độc lập với nhau, còn các tích được cộng lại để tạo kết quả cuối cùng.
 
-### P — Partitioning (Phân rã bài toán)
-- **Chiến lược:** Phân rã miền dữ liệu (*domain decomposition*) theo chỉ số phần tử $i \in \{0, 1, \dots, N-1\}$.
-- **Tác vụ cơ sở (fine-grained task):** Mỗi chỉ số $i$ ứng với một phép tính độc lập $t_i = a[i] \cdot b[i]$.
-- **Tính độc lập:** Các phép nhân $a[i] \cdot b[i]$ hoàn toàn độc lập nhau, không có phụ thuộc dữ liệu giữa các vòng lặp (*loop-carried dependency* chỉ tồn tại ở phép cộng dồn vào biến tổng `sum`, vốn có tính kết hợp và giao hoán trên số nguyên không dấu `uint64_t`).
+## Communication — Giao tiếp và kết hợp
 
-### C — Communication (Giao tiếp giữa các tác vụ)
-- **Pha tính cục bộ (Local partial sum):**
-  - Không có giao tiếp hay đồng bộ giữa các luồng trong suốt vòng lặp duyệt mảng.
-  - Mệnh đề OpenMP `reduction(+:sum)` cấp phát một biến tích lũy riêng (*private partial sum*, khởi tạo bằng `0`) cho từng luồng; mỗi luồng chỉ đọc mảng `a`, `b` (chỉ đọc, không ghi đè) và cộng dồn vào biến cục bộ riêng.
-  - Nhờ không dùng `#pragma omp atomic` hay `#pragma omp critical` trong thân vòng lặp, chương trình tránh hoàn toàn tranh chấp khóa (*lock contention*) và tránh chia sẻ giả (*false sharing*) giữa các cache line.
-- **Pha gộp kết quả (Global reduction):**
-  - Sau khi hoàn tất vòng lặp `#pragma omp for`, OpenMP runtime gộp $p$ giá trị `partial_sum` thành một biến `uint64_t sum` duy nhất.
-  - Chi phí giao tiếp/đồng bộ chỉ là $O(\log p)$ phép cộng scalar 64-bit tại hàng rào cuối vùng song song — không đáng kể khi $N \gg p$.
+Trong vùng `parallel`, `reduction(+:sum)` cho mỗi luồng một biến tổng riêng khởi tạo bằng 0. Mỗi luồng chỉ đọc hai vector và cộng dồn các tích được giao vào biến của mình. Nhờ vậy, vòng lặp tránh việc các luồng cùng tranh cập nhật một biến tổng trong mỗi lượt.
 
-### A — Agglomeration (Gộp tác vụ)
-- **Vấn đề nếu giữ tác vụ quá mịn:** Tạo $N$ tác vụ riêng lẻ sẽ gây chi phí điều phối (*scheduling overhead*) lớn gấp nhiều lần thời gian thực hiện một phép nhân-cộng.
-- **Cách gộp (`#pragma omp for schedule(static)`):**
-  - Gom $N$ chỉ số thành $p$ khối liên tiếp (*contiguous chunks*), mỗi khối có kích thước $\lfloor N/p \rfloor$ hoặc $\lceil N/p \rceil$.
-  - **Lý do chọn `schedule(static)`:**
-    1. Khối lượng tính toán ở mỗi chỉ số $i$ là đồng đều như nhau (1 phép đọc `a[i]`, 1 phép đọc `b[i]`, 1 phép nhân, 1 phép cộng), nên chia tĩnh cân bằng tải tối ưu với chi phí điều phối gần như bằng `0`.
-    2. Duyệt chỉ số liên tiếp trong từng khối giúp tận dụng tối đa tính cục bộ không gian (*spatial locality*), bộ nạp trước phần cứng (*hardware prefetcher*) và tập lệnh SIMD của trình biên dịch.
-  - **Trường hợp $N$ không chia hết cho $p$ hoặc $N < p$:**
-    - Runtime OpenMP tự phân bổ phần dư $N \bmod p$ vào các khối đầu tiên (khi $N < p$, chỉ $N$ luồng nhận 1 phần tử và các luồng còn lại có `partial_sum = 0`). Kết quả tổng `sum` vẫn chính xác tuyệt đối với `dot_serial` ở mọi tổ hợp $(N, p)$, kể cả $N = 0, 1, 7$ hay số nguyên tố như $N = 100\,003$.
+OpenMP kết hợp các tổng cục bộ để tạo kết quả khi vùng song song kết thúc. Chi phí kết hợp phụ thuộc vào số luồng và cách thực hiện của OpenMP runtime. [OpenMP `reduction`](https://www.openmp.org/spec-html/5.1/openmpsu117.html)
 
-### M — Mapping (Ánh xạ lên phần cứng / luồng thực thi)
-- **Ánh xạ luồng OpenMP:**
-  - Mỗi khối tác vụ sau bước Agglomeration được ánh xạ trực tiếp sang 1 luồng trong đội luồng (*thread team*) tạo bởi:
-    ```cpp
-    #pragma omp parallel num_threads(num_threads) reduction(+:sum)
-    {
-        #pragma omp single
-        {
-            observed_threads = omp_get_num_threads();
-        }
-        #pragma omp for schedule(static)
-        for (long long i = 0; i < n; ++i) {
-            sum += static_cast<uint64_t>(
-                static_cast<uint32_t>(pa[i]) * static_cast<uint32_t>(pb[i]));
-        }
-    }
-    ```
-  - **Ghi nhận số luồng thực tế (`actual_threads`):** Không giả định số luồng thực thi luôn bằng `num_threads` yêu cầu (vì runtime có thể giới hạn đội luồng theo `OMP_THREAD_LIMIT`, `OMP_DYNAMIC` hoặc giới hạn hệ điều hành). Khối `#pragma omp single` ghi nhận đúng `omp_get_num_threads()`, và `run_mode_benchmark` kiểm tra `actual_threads` phải nhất quán giữa các lượt đo trước khi tính `median` và `efficiency`.
-- **Đặc tính phần cứng & kỳ vọng hiệu năng (Memory-bandwidth bound):**
-  - Với mỗi chỉ số $i$, thuật toán đọc 2 byte (`a[i]`, `b[i]`) và thực hiện rất ít phép toán số học (cường độ tính toán *arithmetic intensity* thấp).
-  - Do đó, khi kích thước dữ liệu vượt quá dung lượng bộ nhớ đệm L3 (ví dụ $N \ge 10^7$–$10^8$, tổng dung lượng 2 mảng $2N \approx 20\text{–}200\text{ MB}$), bài toán bị giới hạn bởi **băng thông bộ nhớ RAM (memory-bandwidth bound)**.
-  - Hệ quả: `Speedup` tăng tốt ở $p$ nhỏ (1, 2, 4), sau đó có xu hướng bão hòa khi băng thông RAM đạt trần; khi vượt số lõi vật lý (dùng SMT/Hyper-Threading hoặc nhiều luồng hơn lõi hiệu năng), `Efficiency = Speedup / actual_threads` giảm dần.
+## Agglomeration — Gom nhóm tác vụ
 
----
+`omp for schedule(static)` chia các lượt lặp thành các đoạn liên tiếp có kích thước gần bằng nhau, tối đa một đoạn cho mỗi luồng. Công việc trên mỗi phần tử gần như nhau, nên cách chia này thường có chi phí điều phối thấp. Duyệt tuần tự trong từng đoạn thuận lợi cho truy cập bộ nhớ đệm và nạp trước dữ liệu. Trình biên dịch có thể vector hóa vòng lặp, tùy cấu hình tối ưu và mã máy sinh ra.
 
-## 3. Sơ đồ luồng thực thi `dot_omp`
+Khi `N` không chia hết cho số luồng, độ dài các đoạn do runtime quyết định. Khi `N` nhỏ hơn số luồng, một số luồng có thể không nhận lượt lặp và giữ tổng riêng bằng 0. [OpenMP `schedule(static)`](https://www.openmp.org/spec-html/5.1/openmpsu48.html)
+
+## Mapping — Ánh xạ lên luồng
+
+`num_threads(num_threads)` đặt số luồng yêu cầu. Vòng `omp for` phân việc cho đội luồng mà runtime thực sự cấp. Trong khối `single`, một luồng gọi `omp_get_num_threads()` để ghi kích thước đội. Hàm trả giá trị đó qua `actual_threads` sau khi vùng song song kết thúc.
+
+Runtime có thể cấp ít luồng hơn yêu cầu, chẳng hạn khi đặt `OMP_THREAD_LIMIT`. Chương trình benchmark kiểm tra `actual_threads` nhất quán giữa các lượt đo và dùng số luồng thực tế để tính efficiency.
+
+## Luồng thực thi
 
 ```text
-Input: a[0..N-1], b[0..N-1] (uint8_t, sinh trước khi bấm giờ)
-       │
-       ▼  #pragma omp parallel num_threads(p) reduction(+:sum)
-┌────────────────────┬────────────────────┬─────┬────────────────────┐
-│ Thread 0           │ Thread 1           │ ... │ Thread (actual-1)  │
-│ chunk [0 .. k1-1]  │ chunk [k1 .. k2-1] │     │ chunk [.. N-1]     │
-│ local_sum_0 (u64)  │ local_sum_1 (u64)  │     │ local_sum_k (u64)  │
-└─────────┬──────────┴─────────┬──────────┴──┬──┴─────────┬──────────┘
-          └────────────────────┴──────┬──────┴────────────┘
-                                      ▼  OpenMP reduction(+:sum)  [O(log actual)]
-                         Output: sum (uint64_t) + actual_threads
+Hai vector đã được sinh trước khi bắt đầu đo thời gian
+  → vào vùng parallel với reduction(+:sum)
+  → single ghi số luồng thực tế
+  → omp for schedule(static) chia đoạn chỉ số cho đội luồng
+  → mỗi luồng cộng dồn các tích vào biến tổng riêng
+  → OpenMP kết hợp các tổng cục bộ khi kết thúc vùng parallel
+  → trả kết quả uint64_t và số luồng thực tế
 ```
 
----
+## Giả thuyết hiệu năng
 
-## 4. Tóm tắt ánh xạ sang mã nguồn & kiểm chứng
+Mỗi lượt lặp đọc hai byte và thực hiện một phép nhân, một phép cộng. Khi hai vector lớn vượt dung lượng bộ nhớ đệm, băng thông bộ nhớ có thể trở thành giới hạn. Mức tăng tốc và thời điểm bão hòa, nếu xuất hiện, cần xác định từ kết quả đo theo `N` và số luồng thực tế.
 
-| Thành phần PCAM | Cài đặt trong `src/dot_product.cpp` | Kiểm chứng trong `tests/test_dot.cpp` |
-|---|---|---|
-| **Partitioning** | Duyệt độc lập `i = 0 .. n-1`, nhân `uint32_t`, cộng `uint64_t` | Đối chiếu `dot_omp` == `dot_serial` == `std::inner_product`, test không tràn 32-bit (`6,502,500,000`) |
-| **Communication** | `reduction(+:sum)` (không dùng `atomic`/`critical`) | Lặp lại nhiều lần cùng seed (`N = 50021, p = 7`), kiểm kết quả nhất quán |
-| **Agglomeration** | `#pragma omp for schedule(static)` với `long long i` | Kiểm biên `N = 0, 1, 7` và các kích thước lẻ/không chia hết `p` (`1, 3, 7, 13, ..., 100003`) |
-| **Mapping** | `num_threads(num_threads)` + `omp_get_num_threads()` trong `#pragma omp single`; kiểm nhất quán `actual_threads` giữa các lượt benchmark | Kiểm `1 <= actual <= min(p, thread_limit)`, kèm ca test yêu cầu 8 luồng dưới `OMP_THREAD_LIMIT=4` (`dot_product_thread_limit_4`) |
+## Kiểm chứng
+
+| Nội dung | Ca kiểm thử |
+| --- | --- |
+| Giá trị tích vô hướng | So sánh `dot_serial` và `dot_omp` với `std::inner_product` và các kết quả tính tay. Kiểm tra tổng `6.502.500.000` vượt ngưỡng 32 bit. |
+| Chia việc và kết hợp | Kiểm tra vector rỗng, `N` nhỏ hơn số luồng yêu cầu, các kích thước lẻ và nhiều lượt cùng seed. |
+| Số luồng thực tế | `dot_product_thread_limit_4` yêu cầu 8 luồng khi đặt `OMP_THREAD_LIMIT=4` và kiểm tra giới hạn của giá trị trả về. |
+
+Mã triển khai và bộ kiểm thử nằm trong [`src/dot_product.cpp`](../src/dot_product.cpp) và [`tests/test_dot.cpp`](../tests/test_dot.cpp).

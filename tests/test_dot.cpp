@@ -180,10 +180,10 @@ int main() {
     }
 
    #ifndef _OPENMP
-    std::cerr << "[FAIL] Can bien dich voi OpenMP de chay Phan 2 (Tuan 2).\n";
+    std::cerr << "[FAIL] Can bien dich voi OpenMP de kiem thu ban song song.\n";
     return 1;
 #else
-    // === PHAN 2: CAC TEST TUAN 2 (OPENMP REDUCTION) ===
+    // Kiểm thử OpenMP reduction.
     // 10. Bien N=0, N=1, N=7 voi so thread lon hon N (p=4, p=8)
     {
         std::vector<uint8_t> a0, b0;
@@ -310,7 +310,7 @@ int main() {
     }
 
     if (g_failed == 0) {
-        std::cout << "Tat ca test Tuan 1 & Tuan 2 da PASS.\n";
+        std::cout << "Tat ca kiem thu tich vo huong deu dat.\n";
         return 0;
     }
     std::cerr << "Co " << g_failed << " test bi FAIL.\n";
