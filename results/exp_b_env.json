@@ -1,0 +1,34 @@
+{
+  "timestamp": "2026-12-08T20:53:32",
+  "os": "Windows-10-10.0.26300-SP0",
+  "machine": "AMD64",
+  "logical_cpus": 12,
+  "binary": "C:\\Users\\MINH QUAN\\Downloads\\ttss main\\build\\Release\\histogram_bench.exe",
+  "cpu_name": "AMD Ryzen 5 7535HS with Radeon Graphics",
+  "ram_total_gb": 15.32,
+  "ram_avail_gb": 3.94,
+  "bench_info": "compiler=MSVC _MSC_FULL_VER=194435228 openmp=200203 omp_num_procs=12 omp_max_threads=12 omp_dynamic=0",
+  "config": {
+    "n": 100000000,
+    "threads_P": 6,
+    "bins": [
+      16,
+      64,
+      256
+    ],
+    "dists": [
+      "uniform",
+      "skewed"
+    ],
+    "modes": [
+      "serial",
+      "atomic",
+      "local",
+      "padded"
+    ],
+    "seed": 42,
+    "warmup": 1,
+    "reps": 5,
+    "timer_scope": "T_total thuat toan (gom khoi tao bo dem, dem, gop; khong gom sinh du lieu)"
+  }
+}
