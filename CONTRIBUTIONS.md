@@ -15,8 +15,8 @@
 
 ## Tạ Minh Quân
 
-- **Đã tích hợp.** Cài đặt Local + Merge và bản mở rộng Padded trong `src/histogram_local.cpp`, cùng bộ kiểm thử local. Tích hợp thư viện histogram vào CMake, bổ sung CLI benchmark và kiểm thử đối chiếu ba phiên bản. Cập nhật script build, README và phần local trong PCAM histogram.
-- **Thực nghiệm phụ trách.** Nhóm B khảo sát ảnh hưởng của `B=16,64,256` ở một kích thước dữ liệu lớn do nhóm chốt sau pilot. Biểu đồ histogram A/B sẽ dùng số liệu đo chính thức.
+- **Đã tích hợp (Mã nguồn, kiểm thử & build).** Cài đặt Local + Merge và bản mở rộng Padded căn chỉnh cache line 64-byte trong `src/histogram_local.cpp`, cùng bộ kiểm thử chuyên sâu `tests/test_histogram_local.cpp`. Tích hợp thư viện histogram vào `CMakeLists.txt`, bổ sung CLI `src/histogram_bench.cpp` và kiểm thử đối chiếu ba phiên bản. Cập nhật `scripts/build.ps1`, `scripts/build.sh`, `README.md` và phần local trong `docs/pcam_histogram.md`.
+- **Thực nghiệm Nhóm B & phân tích hiệu năng (Đã hoàn thành).** Viết script tái lập `scripts/run_exp_b.py` và `scripts/plot_exp_b.py`; chạy chính thức Nhóm B (`N = 10^8`, `P = 6`, `B = 16, 64, 256`, `uniform`/`skewed`, `serial`/`atomic`/`local`/`padded`, 5 lượt/cấu hình + 1 warm-up) xuất dữ liệu thật tại `results/exp_b_raw.csv`, `results/exp_b_summary.csv`, `results/exp_b_env.json` và 3 biểu đồ tại `results/charts/`. Hoàn thiện báo cáo phân tích hiệu năng & bảng bộ nhớ `O(P×B)` (`docs/report_member2_histogram_analysis.md`) cùng dàn ý slide (`docs/slides_member2.md`). Phần biểu đồ tổng hợp chung A/B sẽ cập nhật thêm ngay khi Nhóm A hoàn tất.
 
 ## Nguyễn Bá Dũng
 
