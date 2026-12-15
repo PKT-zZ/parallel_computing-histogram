@@ -1,0 +1,13 @@
+mode,n,bins,dist,seed,threads_req,warmup,reps,batch_wall_ms,exit,command
+serial,1000000,,,42,1,1,5,21.4456,0,build-abc\dot_product.exe --mode serial --n 1000000 --seed 42 --warmup 1 --reps 5
+omp,1000000,,,42,1,1,5,14.341,0,build-abc\dot_product.exe --mode omp --n 1000000 --seed 42 --warmup 1 --reps 5 --threads 1
+omp,1000000,,,42,2,1,5,14.193,0,build-abc\dot_product.exe --mode omp --n 1000000 --seed 42 --warmup 1 --reps 5 --threads 2
+omp,1000000,,,42,6,1,5,13.8699,0,build-abc\dot_product.exe --mode omp --n 1000000 --seed 42 --warmup 1 --reps 5 --threads 6
+serial,10000000,,,42,1,1,5,47.8759,0,build-abc\dot_product.exe --mode serial --n 10000000 --seed 42 --warmup 1 --reps 5
+omp,10000000,,,42,1,1,5,49.2659,0,build-abc\dot_product.exe --mode omp --n 10000000 --seed 42 --warmup 1 --reps 5 --threads 1
+omp,10000000,,,42,2,1,5,50.4627,0,build-abc\dot_product.exe --mode omp --n 10000000 --seed 42 --warmup 1 --reps 5 --threads 2
+omp,10000000,,,42,6,1,5,58.4435,0,build-abc\dot_product.exe --mode omp --n 10000000 --seed 42 --warmup 1 --reps 5 --threads 6
+serial,100000000,,,42,1,1,5,386.6065,0,build-abc\dot_product.exe --mode serial --n 100000000 --seed 42 --warmup 1 --reps 5
+omp,100000000,,,42,1,1,5,383.1016,0,build-abc\dot_product.exe --mode omp --n 100000000 --seed 42 --warmup 1 --reps 5 --threads 1
+omp,100000000,,,42,2,1,5,352.7887,0,build-abc\dot_product.exe --mode omp --n 100000000 --seed 42 --warmup 1 --reps 5 --threads 2
+omp,100000000,,,42,6,1,5,331.2543,0,build-abc\dot_product.exe --mode omp --n 100000000 --seed 42 --warmup 1 --reps 5 --threads 6

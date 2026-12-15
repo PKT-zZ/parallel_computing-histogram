@@ -3,7 +3,7 @@
   "os": "Windows-10-10.0.26300-SP0",
   "machine": "AMD64",
   "logical_cpus": 12,
-  "binary": "C:\\Users\\MINH QUAN\\Downloads\\ttss main\\build\\Release\\histogram_bench.exe",
+  "binary": "build\\Release\\histogram_bench.exe",
   "cpu_name": "AMD Ryzen 5 7535HS with Radeon Graphics",
   "ram_total_gb": 15.32,
   "ram_avail_gb": 3.94,

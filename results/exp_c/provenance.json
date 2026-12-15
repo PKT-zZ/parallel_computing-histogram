@@ -1,0 +1,108 @@
+{
+  "argv": [
+    "scripts/measure_bc.py",
+    "C",
+    "build-abc",
+    "results/exp_c_i5"
+  ],
+  "runner": [
+    "scripts/run_bench.py",
+    "--group",
+    "C",
+    "--sizes",
+    "1000000,10000000,100000000",
+    "--threads-list",
+    "1,2,6",
+    "--seed",
+    "42",
+    "--warmup",
+    "1",
+    "--reps",
+    "5",
+    "--output-dir",
+    "results\\exp_c_i5",
+    "--if-exists",
+    "error",
+    "--dot-bin",
+    "build-abc\\dot_product.exe"
+  ],
+  "runner_sha256": "a7889076bfdffbd3c05d24fd4e60815746342d69663b0089728827e5ed6bcf9d",
+  "executable": "build-abc\\dot_product.exe",
+  "sha256": "eec5cd38f68325a656b496cbb852c4c10d53a248bfae75ddba2cecf4c5e7b020",
+  "runtime": "<MINGW>\\bin\\libgomp-1.dll",
+  "runtime_sha256": "5cbfbfbf8e9fa7507958a02c06cdc02b595a739399ac34228848fd6b54985383",
+  "cli_info": "compiler=GCC 16.2.0 openmp=202111 omp_num_procs=16 omp_max_threads=16 omp_dynamic=0",
+  "build_type": "Release",
+  "compile_commands": [
+    {
+      "directory": "./build-abc",
+      "command": "<MINGW>\\bin\\c++.exe -I./include -O3 -DNDEBUG -std=c++17 -Wall -Wextra -O3 -fopenmp -o CMakeFiles\\histogram.dir\\src\\histogram_serial.cpp.obj -c .\\src\\histogram_serial.cpp",
+      "file": "./src/histogram_serial.cpp",
+      "output": "./build-abc/CMakeFiles/histogram.dir/src/histogram_serial.cpp.obj"
+    },
+    {
+      "directory": "./build-abc",
+      "command": "<MINGW>\\bin\\c++.exe -I./include -O3 -DNDEBUG -std=c++17 -Wall -Wextra -O3 -fopenmp -o CMakeFiles\\histogram.dir\\src\\histogram_atomic.cpp.obj -c .\\src\\histogram_atomic.cpp",
+      "file": "./src/histogram_atomic.cpp",
+      "output": "./build-abc/CMakeFiles/histogram.dir/src/histogram_atomic.cpp.obj"
+    },
+    {
+      "directory": "./build-abc",
+      "command": "<MINGW>\\bin\\c++.exe -I./include -O3 -DNDEBUG -std=c++17 -Wall -Wextra -O3 -fopenmp -o CMakeFiles\\histogram.dir\\src\\histogram_local.cpp.obj -c .\\src\\histogram_local.cpp",
+      "file": "./src/histogram_local.cpp",
+      "output": "./build-abc/CMakeFiles/histogram.dir/src/histogram_local.cpp.obj"
+    },
+    {
+      "directory": "./build-abc",
+      "command": "<MINGW>\\bin\\c++.exe -I./include -O3 -DNDEBUG -std=c++17 -Wall -Wextra -O3 -fopenmp -o CMakeFiles\\histogram.dir\\src\\generate_data.cpp.obj -c .\\src\\generate_data.cpp",
+      "file": "./src/generate_data.cpp",
+      "output": "./build-abc/CMakeFiles/histogram.dir/src/generate_data.cpp.obj"
+    },
+    {
+      "directory": "./build-abc",
+      "command": "<MINGW>\\bin\\c++.exe -I./include -O3 -DNDEBUG -std=c++17 -Wall -Wextra -O3 -fopenmp -o CMakeFiles\\histogram_bench.dir\\src\\histogram_bench.cpp.obj -c .\\src\\histogram_bench.cpp",
+      "file": "./src/histogram_bench.cpp",
+      "output": "./build-abc/CMakeFiles/histogram_bench.dir/src/histogram_bench.cpp.obj"
+    },
+    {
+      "directory": "./build-abc",
+      "command": "<MINGW>\\bin\\c++.exe -I./include -O3 -DNDEBUG -std=c++17 -Wall -Wextra -O3 -fopenmp -o CMakeFiles\\dot_product.dir\\src\\dot_product.cpp.obj -c .\\src\\dot_product.cpp",
+      "file": "./src/dot_product.cpp",
+      "output": "./build-abc/CMakeFiles/dot_product.dir/src/dot_product.cpp.obj"
+    },
+    {
+      "directory": "./build-abc",
+      "command": "<MINGW>\\bin\\c++.exe -I./include -O3 -DNDEBUG -std=c++17 -Wall -Wextra -O3 -fopenmp -o CMakeFiles\\test_histogram.dir\\tests\\test_histogram.cpp.obj -c .\\tests\\test_histogram.cpp",
+      "file": "./tests/test_histogram.cpp",
+      "output": "./build-abc/CMakeFiles/test_histogram.dir/tests/test_histogram.cpp.obj"
+    },
+    {
+      "directory": "./build-abc",
+      "command": "<MINGW>\\bin\\c++.exe -DDOT_PRODUCT_NO_MAIN -I./include -O3 -DNDEBUG -std=c++17 -Wall -Wextra -O3 -fopenmp -o CMakeFiles\\test_dot.dir\\tests\\test_dot.cpp.obj -c .\\tests\\test_dot.cpp",
+      "file": "./tests/test_dot.cpp",
+      "output": "./build-abc/CMakeFiles/test_dot.dir/tests/test_dot.cpp.obj"
+    },
+    {
+      "directory": "./build-abc",
+      "command": "<MINGW>\\bin\\c++.exe -DDOT_PRODUCT_NO_MAIN -I./include -O3 -DNDEBUG -std=c++17 -Wall -Wextra -O3 -fopenmp -o CMakeFiles\\test_dot.dir\\src\\dot_product.cpp.obj -c .\\src\\dot_product.cpp",
+      "file": "./src/dot_product.cpp",
+      "output": "./build-abc/CMakeFiles/test_dot.dir/src/dot_product.cpp.obj"
+    },
+    {
+      "directory": "./build-abc",
+      "command": "<MINGW>\\bin\\c++.exe -I./include -O3 -DNDEBUG -std=c++17 -Wall -Wextra -O3 -fopenmp -o CMakeFiles\\test_histogram_local.dir\\tests\\test_histogram_local.cpp.obj -c .\\tests\\test_histogram_local.cpp",
+      "file": "./tests/test_histogram_local.cpp",
+      "output": "./build-abc/CMakeFiles/test_histogram_local.dir/tests/test_histogram_local.cpp.obj"
+    }
+  ],
+  "python": "3.14.7 (tags/v3.14.7:823f032, Aug  5 2026, 10:51:32) [MSC v.1944 64 bit (AMD64)]",
+  "cmake": "cmake version 4.4.2",
+  "ninja": "1.13.2",
+  "openmp_env": {
+    "OMP_DYNAMIC": "FALSE"
+  },
+  "original_commit": "0cc7681fbb43eb6595e7ca552f55ea75a0afc357",
+  "algorithm_and_runner_commit": "68786364ec67b647285df6b89b6e06e54723ce52",
+  "original_measure_bc_sha256_lf": "6b92c315017cd85c9e5c95940f3ec68a15c32bb656d6586f30f641dcbd60b1f9",
+  "runtime_evidence": "candidate path inferred from executable directory or compiler, loaded module not recorded"
+}

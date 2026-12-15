@@ -6,7 +6,7 @@
 
 ## Partitioning — Phân rã bài toán
 
-Chia miền chỉ số `0..N-1` thành các lượt lặp cho các luồng. Mỗi phần tử được xử lý đúng một lần, kể cả khi `N` không chia hết số luồng. Các luồng chỉ đọc mảng đầu vào và tính bin độc lập cho mỗi phần tử.
+Chia miền chỉ số `0..N-1` thành các lượt lặp cho các luồng. Mỗi phần tử được xử lý đúng một lần, kể cả khi `N` không chia hết cho số luồng. Các luồng chỉ đọc mảng đầu vào và tính bin độc lập cho mỗi phần tử.
 
 Trong bản local, ngoài việc chia chỉ số, mỗi luồng còn sở hữu một hàng bộ đếm riêng gồm `B` phần tử. Hàng của luồng `t` nằm trong một mảng phẳng chung, bắt đầu tại vị trí `t * stride`. Các hàng không chồng lên nhau nên trong quá trình đếm không có hai luồng nào ghi cùng một bộ đếm.
 
@@ -79,7 +79,8 @@ Các giả thuyết sau dùng để đối chiếu với kết quả đo chính 
 
 ## Kiểm chứng
 
-- `tests/test_histogram.cpp` (CTest `histogram_correctness`): đối chiếu từng bin `serial == atomic == local` với ví dụ tính tay, dữ liệu rỗng, một phần tử (0, 128, 255), toàn cùng giá trị, ranh giới bin, `N` không chia hết số luồng (1, 2, 3, 4, 7, 8 luồng), dữ liệu uniform/skewed sinh cùng seed và nhiều mức luồng. Kiểm tra tổng bin bằng `N`, `actual_threads` nằm trong `[1, min(requested, giới hạn runtime)]` và tham số sai.
-- CTest `histogram_thread_limit_4` chạy lại test trên với `OMP_THREAD_LIMIT=4` để kiểm trường hợp số luồng thực tế nhỏ hơn yêu cầu.
+- `tests/test_histogram.cpp` (CTest `histogram_correctness`): đối chiếu từng bin `serial == atomic == local` với ví dụ tính tay, dữ liệu rỗng, một phần tử (0, 128, 255), toàn cùng giá trị, ranh giới bin, dữ liệu uniform/skewed sinh cùng seed và nhiều mức luồng. Với `N = 7, 13, 1009` và 1, 2, 3, 4, 7, 8 luồng yêu cầu, bộ kiểm thử bao gồm cả trường hợp chia đều, chia có dư và số phần tử ít hơn số luồng. Kiểm tra tổng bin bằng `N`, `actual_threads` nằm trong `[1, min(requested, giới hạn runtime)]` và tham số sai.
+- CTest `histogram_all_bin_counts` đối chiếu Serial, Atomic, Local và Padded với bảng tần suất tính độc lập cho từng giá trị `B` từ 1 đến 256.
+- CTest `histogram_thread_limit_4` chạy lại `test_histogram` với `OMP_THREAD_LIMIT=4` để kiểm trường hợp số luồng thực tế nhỏ hơn yêu cầu.
 - CTest `histogram_bench_smoke` chạy `histogram_bench --mode all` để bảo đảm chương trình chung gọi được cả ba bản trên cùng dữ liệu và khớp từng bin.
 - `tests/test_histogram_local.cpp` (CTest `TestHistogramLocal`): kiểm tra chuyên sâu bản local và padded, công thức bộ nhớ, cách ly cache line và lặp nhiều lần cùng seed.

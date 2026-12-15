@@ -140,18 +140,18 @@ void test_loop_partitioning() {
     expected[1] = 1;
     check_counts({0, 1, 15, 255, 16}, 16, expected);
 
-    // Các kích thước nguyên tố/lẻ không chia hết cho số luồng p = 1, 2, 3, 4, 7, 8.
+    // Thử cả chia đều, chia có dư và trường hợp ít phần tử hơn số luồng yêu cầu.
     for (std::size_t n : {std::size_t{7}, std::size_t{13}, std::size_t{1009}}) {
         const auto sample = mi4364::generate_data(n, mi4364::Distribution::Uniform, 12345);
         for (std::size_t bins : {16u, 64u, 256u}) {
             const auto serial = mi4364::histogram_serial(sample, bins);
             require(std::accumulate(serial.begin(), serial.end(), std::uint64_t{0}) == n,
-                    "serial total mismatch on non-divisible size");
+                    "serial total mismatch in partition test");
             for (int threads : {1, 2, 3, 4, 7, 8}) {
                 const auto atomic = mi4364::histogram_atomic(sample, bins, threads);
                 const auto local = mi4364::histogram_local(sample, bins, threads);
-                require(atomic == serial, "atomic differs from serial on non-divisible N");
-                require(local == serial, "local differs from serial on non-divisible N");
+                require(atomic == serial, "atomic differs from serial in partition test");
+                require(local == serial, "local differs from serial in partition test");
             }
         }
     }
