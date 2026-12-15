@@ -5,8 +5,16 @@ import csv
 from pathlib import Path
 from typing import Dict, List
 
-import matplotlib.pyplot as plt
+import matplotlib
 import numpy as np
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+
+if __package__:
+    from .plot_checks import validate_b
+else:
+    from plot_checks import validate_b
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -25,6 +33,7 @@ def load_summary(path: Path) -> List[Dict[str, object]]:
         for r in csv.DictReader(f):
             rows.append(
                 {
+                    "seed": int(r["seed"]),
                     "dist": r["dist"],
                     "n": int(r["n"]),
                     "bins": int(r["bins"]),
@@ -42,27 +51,31 @@ def load_summary(path: Path) -> List[Dict[str, object]]:
                     "aux_memory_bytes": int(r["aux_memory_bytes"]),
                 }
             )
+    validate_b(rows, "actual_threads")
     return rows
 
 
+def distributions(rows):
+    return [d for d in ("uniform", "skewed") if any(r["dist"] == d for r in rows)]
+
+
 def plot_runtime_by_bins(rows: List[Dict[str, object]], out_path: Path) -> None:
-    dists = ["uniform", "skewed"]
+    dists = distributions(rows)
     bins_list = sorted({int(r["bins"]) for r in rows})
     modes = [m for m in ["serial", "atomic", "local", "padded"] if any(r["mode"] == m for r in rows)]
     n_val = int(rows[0]["n"])
     p_val = max(int(r["actual_threads"]) for r in rows)
     reps = int(rows[0]["reps"])
 
-    fig, axes = plt.subplots(1, 2, figsize=(13, 5.4), sharey=False)
+    fig, axes = plt.subplots(1, len(dists), figsize=(13 if len(dists) == 2 else 11, 5.4), squeeze=False)
     x = np.arange(len(bins_list))
     width = 0.19
 
-    for ax, dist in zip(axes, dists):
+    for ax, dist in zip(axes[0], dists):
         for idx, mode in enumerate(modes):
             meds, err_lo, err_hi = [], [], []
             for b in bins_list:
-                match = [r for r in rows if r["dist"] == dist and r["bins"] == b and r["mode"] == mode]
-                r = match[0]
+                r, = (r for r in rows if r["dist"] == dist and r["bins"] == b and r["mode"] == mode)
                 m = float(r["median_ms"])
                 meds.append(m)
                 err_lo.append(max(0.0, m - float(r["min_ms"])))
@@ -113,32 +126,38 @@ def plot_runtime_by_bins(rows: List[Dict[str, object]], out_path: Path) -> None:
 
 
 def plot_speedup_efficiency(rows: List[Dict[str, object]], out_path: Path) -> None:
-    dists = ["uniform", "skewed"]
+    dists = distributions(rows)
     bins_list = sorted({int(r["bins"]) for r in rows})
     par_modes = [m for m in ["atomic", "local", "padded"] if any(r["mode"] == m for r in rows)]
     n_val = int(rows[0]["n"])
     p_val = max(int(r["actual_threads"]) for r in rows)
     reps = int(rows[0]["reps"])
 
-    fig, axes = plt.subplots(2, 2, figsize=(12.5, 8.2), sharex=True)
+    fig, axes = plt.subplots(2, len(dists), figsize=(12.5 if len(dists) == 2 else 8, 8.2),
+                             sharex=True, squeeze=False)
     x = np.arange(len(bins_list))
 
     for col, dist in enumerate(dists):
         ax_sp = axes[0, col]
         ax_ep = axes[1, col]
 
-        for mode in par_modes:
+        for idx, mode in enumerate(par_modes):
             sps, eps = [], []
             for b in bins_list:
-                r = [x_r for x_r in rows if x_r["dist"] == dist and x_r["bins"] == b and x_r["mode"] == mode][0]
+                r, = (r for r in rows if r["dist"] == dist and r["bins"] == b and r["mode"] == mode)
                 sps.append(float(r["speedup"]))
                 eps.append(float(r["efficiency"]) * 100.0)
 
             st = MODE_STYLE[mode]
-            ax_sp.plot(x, sps, marker=st["marker"], linewidth=2.2, markersize=7, color=st["color"], label=st["label"])
-            ax_ep.plot(x, eps, marker=st["marker"], linewidth=2.2, markersize=7, color=st["color"], label=st["label"])
+            # Separate markers at a single bin count so close values remain legible.
+            px = x
+            if len(bins_list) == 1:
+                px = x + 0.18 * (idx - (len(par_modes) - 1) / 2)
+                ax_sp.set_xlim(-0.5, 0.5)
+            ax_sp.plot(px, sps, marker=st["marker"], linewidth=2.2, markersize=7, color=st["color"], label=st["label"])
+            ax_ep.plot(px, eps, marker=st["marker"], linewidth=2.2, markersize=7, color=st["color"], label=st["label"])
 
-            for xi, sp_v, ep_v in zip(x, sps, eps):
+            for xi, sp_v, ep_v in zip(px, sps, eps):
                 ax_sp.annotate(f"{sp_v:.2f}x", (xi, sp_v), textcoords="offset points", xytext=(0, 7), ha="center", fontsize=8.5, color=st["color"])
                 ax_ep.annotate(f"{ep_v:.1f}%", (xi, ep_v), textcoords="offset points", xytext=(0, 7), ha="center", fontsize=8.5, color=st["color"])
 
@@ -154,11 +173,13 @@ def plot_speedup_efficiency(rows: List[Dict[str, object]], out_path: Path) -> No
         ax_ep.set_xticks(x)
         ax_ep.set_xticklabels([f"B = {b}" for b in bins_list])
         ax_ep.grid(True, linestyle="--", alpha=0.4)
-        ax_ep.set_ylim(bottom=0, top=min(105.0, max(65.0, ax_ep.get_ylim()[1] * 1.18)))
+        max_ep = max(float(r["efficiency"]) * 100 for r in rows if r["dist"] == dist and r["mode"] != "serial")
+        top = max(65.0, ax_ep.get_ylim()[1] * 1.18)
+        ax_ep.set_ylim(bottom=0, top=top if max_ep > 100 else min(105.0, top))
         ax_ep.legend(fontsize=8.3, loc="best")
 
     fig.suptitle(
-        f"Thí nghiệm B — Speedup và Efficiency theo số bin (B = 16, 64, 256)\n"
+        f"Thí nghiệm B — Speedup và Efficiency theo số bin (B = {', '.join(map(str, bins_list))})\n"
         f"(N = {n_val:,}, p_actual = {p_val}, reps = {reps}, đồng hồ: T_total thuật toán)",
         fontsize=12,
         fontweight="bold",
@@ -174,15 +195,16 @@ def plot_local_vs_padded(rows: List[Dict[str, object]], out_path: Path) -> None:
     p_val = max(int(r["actual_threads"]) for r in rows)
     reps = int(rows[0]["reps"])
 
-    fig, axes = plt.subplots(1, 2, figsize=(12.5, 5.0))
+    dists = distributions(rows)
+    fig, axes = plt.subplots(1, len(dists), figsize=(12.5 if len(dists) == 2 else 9, 5.0), squeeze=False)
     x = np.arange(len(bins_list))
     width = 0.28
 
-    for ax, dist in zip(axes, ["uniform", "skewed"]):
+    for ax, dist in zip(axes[0], dists):
         for idx, mode in enumerate(["local", "padded"]):
             tps = []
             for b in bins_list:
-                r = [x_r for x_r in rows if x_r["dist"] == dist and x_r["bins"] == b and x_r["mode"] == mode][0]
+                r, = (r for r in rows if r["dist"] == dist and r["bins"] == b and r["mode"] == mode)
                 tps.append(float(r["throughput_melem_s"]))
             offset = (idx - 0.5) * width
             st = MODE_STYLE[mode]
@@ -232,27 +254,31 @@ def main() -> int:
     args = parser.parse_args()
 
     summary_path = Path(args.summary)
-    if not summary_path.is_file():
-        raise FileNotFoundError(f"Không tìm thấy {summary_path}. Hãy chạy scripts/run_exp_b.py trước.")
+    try:
+        rows = load_summary(summary_path)
+    except (OSError, KeyError, TypeError, ValueError) as exc:
+        parser.error(str(exc))
 
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    rows = load_summary(summary_path)
+    modes = {r["mode"] for r in rows}
     p1 = out_dir / "exp_b_runtime_by_bins.png"
     p2 = out_dir / "exp_b_speedup_efficiency.png"
     p3 = out_dir / "exp_b_local_vs_padded.png"
 
     plot_runtime_by_bins(rows, p1)
-    plot_speedup_efficiency(rows, p2)
-    if any(r["mode"] == "padded" for r in rows):
+    generated = [p1]
+    if modes - {"serial"}:
+        plot_speedup_efficiency(rows, p2)
+        generated.append(p2)
+    if {"local", "padded"} <= modes:
         plot_local_vs_padded(rows, p3)
+        generated.append(p3)
 
-    print("Đã tạo các biểu đồ từ CSV thật:")
-    print(f"  - {p1}")
-    print(f"  - {p2}")
-    if p3.exists():
-        print(f"  - {p3}")
+    print("Đã lưu biểu đồ vào các tệp sau")
+    for path in generated:
+        print(f"  - {path}")
     return 0
 
 

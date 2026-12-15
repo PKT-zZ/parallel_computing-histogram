@@ -82,3 +82,16 @@ add_executable(test_histogram_local
 target_link_libraries(test_histogram_local PRIVATE histogram_local_lib)
 apply_project_flags(test_histogram_local)
 add_test(NAME TestHistogramLocal COMMAND test_histogram_local)
+
+add_executable(test_oracle tests/test_oracle.cpp src/dot_product.cpp)
+target_compile_definitions(test_oracle PRIVATE DOT_PRODUCT_NO_MAIN)
+target_link_libraries(test_oracle PRIVATE histogram)
+apply_project_flags(test_oracle)
+add_test(NAME histogram_all_bin_counts COMMAND test_oracle)
+
+find_package(Python3 3.10 QUIET COMPONENTS Interpreter)
+if(Python3_Interpreter_FOUND)
+    add_test(NAME benchmark_pipeline COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_benchmark.py"
+        "$<TARGET_FILE:histogram_bench>" "$<TARGET_FILE:dot_product>")
+endif()

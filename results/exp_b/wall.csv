@@ -1,0 +1,19 @@
+mode,n,bins,dist,seed,threads_req,warmup,reps,batch_wall_ms,exit,command
+serial,100000000,16,uniform,42,1,1,5,462.7007,0,build-abc\histogram_bench.exe --mode serial --n 100000000 --bins 16 --dist uniform --seed 42 --warmup 1 --reps 5
+atomic,100000000,16,uniform,42,6,1,5,7760.8374,0,build-abc\histogram_bench.exe --mode atomic --n 100000000 --bins 16 --dist uniform --seed 42 --warmup 1 --reps 5 --threads 6
+local,100000000,16,uniform,42,6,1,5,566.1193,0,build-abc\histogram_bench.exe --mode local --n 100000000 --bins 16 --dist uniform --seed 42 --warmup 1 --reps 5 --threads 6
+serial,100000000,64,uniform,42,1,1,5,474.6625,0,build-abc\histogram_bench.exe --mode serial --n 100000000 --bins 64 --dist uniform --seed 42 --warmup 1 --reps 5
+atomic,100000000,64,uniform,42,6,1,5,5747.1461,0,build-abc\histogram_bench.exe --mode atomic --n 100000000 --bins 64 --dist uniform --seed 42 --warmup 1 --reps 5 --threads 6
+local,100000000,64,uniform,42,6,1,5,388.614,0,build-abc\histogram_bench.exe --mode local --n 100000000 --bins 64 --dist uniform --seed 42 --warmup 1 --reps 5 --threads 6
+serial,100000000,256,uniform,42,1,1,5,447.4058,0,build-abc\histogram_bench.exe --mode serial --n 100000000 --bins 256 --dist uniform --seed 42 --warmup 1 --reps 5
+atomic,100000000,256,uniform,42,6,1,5,4491.2315,0,build-abc\histogram_bench.exe --mode atomic --n 100000000 --bins 256 --dist uniform --seed 42 --warmup 1 --reps 5 --threads 6
+local,100000000,256,uniform,42,6,1,5,300.8704,0,build-abc\histogram_bench.exe --mode local --n 100000000 --bins 256 --dist uniform --seed 42 --warmup 1 --reps 5 --threads 6
+serial,100000000,16,skewed,42,1,1,5,1608.793,0,build-abc\histogram_bench.exe --mode serial --n 100000000 --bins 16 --dist skewed --seed 42 --warmup 1 --reps 5
+atomic,100000000,16,skewed,42,6,1,5,7555.8537,0,build-abc\histogram_bench.exe --mode atomic --n 100000000 --bins 16 --dist skewed --seed 42 --warmup 1 --reps 5 --threads 6
+local,100000000,16,skewed,42,6,1,5,1029.4332,0,build-abc\histogram_bench.exe --mode local --n 100000000 --bins 16 --dist skewed --seed 42 --warmup 1 --reps 5 --threads 6
+serial,100000000,64,skewed,42,1,1,5,1588.8905,0,build-abc\histogram_bench.exe --mode serial --n 100000000 --bins 64 --dist skewed --seed 42 --warmup 1 --reps 5
+atomic,100000000,64,skewed,42,6,1,5,8025.4371,0,build-abc\histogram_bench.exe --mode atomic --n 100000000 --bins 64 --dist skewed --seed 42 --warmup 1 --reps 5 --threads 6
+local,100000000,64,skewed,42,6,1,5,973.0798,0,build-abc\histogram_bench.exe --mode local --n 100000000 --bins 64 --dist skewed --seed 42 --warmup 1 --reps 5 --threads 6
+serial,100000000,256,skewed,42,1,1,5,1615.7273,0,build-abc\histogram_bench.exe --mode serial --n 100000000 --bins 256 --dist skewed --seed 42 --warmup 1 --reps 5
+atomic,100000000,256,skewed,42,6,1,5,7534.4692,0,build-abc\histogram_bench.exe --mode atomic --n 100000000 --bins 256 --dist skewed --seed 42 --warmup 1 --reps 5 --threads 6
+local,100000000,256,skewed,42,6,1,5,983.3525,0,build-abc\histogram_bench.exe --mode local --n 100000000 --bins 256 --dist skewed --seed 42 --warmup 1 --reps 5 --threads 6

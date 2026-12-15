@@ -1,0 +1,41 @@
+{
+  "commit": "68786364ec67b647285df6b89b6e06e54723ce52",
+  "executable": "<A>\\build\\histogram_bench.exe",
+  "sha256": "B0AF410A0CC8303DED985CE808C5CCB2A0C5CB08FA2834C5E3FE771375140029",
+  "runtime": "libgomp-1.dll (PE import)",
+  "runtime_path": "<MINGW>\\bin\\libgomp-1.dll",
+  "runtime_sha256": "5CBFBFBF8E9FA7507958A02C06CDC02B595A739399AC34228848FD6B54985383",
+  "cli_info": "compiler=GCC 16.2.0 openmp=202111 omp_num_procs=16 omp_max_threads=16 omp_dynamic=0",
+  "build_type": "Release",
+  "generator": "Ninja",
+  "cmake": "cmake version 4.4.2",
+  "ctest": "ctest version 4.4.2",
+  "ninja": "1.13.2",
+  "git": "git version 2.55.0.windows.4",
+  "python": "Python 3.14.7",
+  "matplotlib": "3.11.2",
+  "OMP_DYNAMIC": "FALSE",
+  "compile_commands": [
+    {
+      "file": "./src/histogram_serial.cpp",
+      "command": "<MINGW>\\bin\\c++.exe -I./include -O3 -DNDEBUG -std=c++17 -Wall -Wextra -O3 -fopenmp -o CMakeFiles\\histogram.dir\\src\\histogram_serial.cpp.obj -c .\\src\\histogram_serial.cpp"
+    },
+    {
+      "file": "./src/histogram_atomic.cpp",
+      "command": "<MINGW>\\bin\\c++.exe -I./include -O3 -DNDEBUG -std=c++17 -Wall -Wextra -O3 -fopenmp -o CMakeFiles\\histogram.dir\\src\\histogram_atomic.cpp.obj -c .\\src\\histogram_atomic.cpp"
+    },
+    {
+      "file": "./src/histogram_local.cpp",
+      "command": "<MINGW>\\bin\\c++.exe -I./include -O3 -DNDEBUG -std=c++17 -Wall -Wextra -O3 -fopenmp -o CMakeFiles\\histogram.dir\\src\\histogram_local.cpp.obj -c .\\src\\histogram_local.cpp"
+    },
+    {
+      "file": "./src/histogram_bench.cpp",
+      "command": "<MINGW>\\bin\\c++.exe -I./include -O3 -DNDEBUG -std=c++17 -Wall -Wextra -O3 -fopenmp -o CMakeFiles\\histogram_bench.dir\\src\\histogram_bench.cpp.obj -c .\\src\\histogram_bench.cpp"
+    },
+    {
+      "file": "./tests/test_histogram_local.cpp",
+      "command": "<MINGW>\\bin\\c++.exe -I./include -O3 -DNDEBUG -std=c++17 -Wall -Wextra -O3 -fopenmp -o CMakeFiles\\test_histogram_local.dir\\tests\\test_histogram_local.cpp.obj -c .\\tests\\test_histogram_local.cpp"
+    }
+  ],
+  "wall_scope": "One monotonic wall interval per CLI process, including process startup, data generation, warm-up, five measurements, CLI checks, captured output and exit. Excludes Python aggregation, full-vector comparison subprocess and plotting."
+}

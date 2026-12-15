@@ -1,4 +1,4 @@
-# Histogram và tích vô hướng song song
+﻿# Histogram và tích vô hướng song song
 
 Bài tập lớn MI4364 – Tính toán song song triển khai và kiểm thử hai bài toán bằng C++17 và OpenMP. Dự án so sánh bản tuần tự với các bản song song để xem hiệu năng thay đổi thế nào theo kích thước dữ liệu và số luồng. Bài histogram khảo sát thêm số bin và mức độ tập trung của dữ liệu. Bài tích vô hướng khảo sát khả năng tăng tốc bằng OpenMP reduction.
 
@@ -17,7 +17,7 @@ Histogram là bảng thống kê số phần tử thuộc từng khoảng giá t
 
 Histogram hỗ trợ `B=1..256`, ánh xạ giá trị `x` vào bin `floor(x * B / 256)` và dùng bộ đếm 64 bit. Tích vô hướng cũng dùng số nguyên 64 bit để tích lũy kết quả.
 
-## Cấu trúc repository
+## Cấu trúc dự án
 
 ```text
 .
@@ -35,14 +35,32 @@ Histogram hỗ trợ `B=1..256`, ánh xạ giá trị `x` vào bin `floor(x * B 
 ├── tests/
 │   ├── test_histogram.cpp
 │   ├── test_histogram_local.cpp
-│   └── test_dot.cpp
+│   ├── test_dot.cpp
+│   ├── test_oracle.cpp         # Đối chiếu kết quả với cách tính độc lập
+│   └── test_benchmark.py       # Kiểm tra quy trình đo và vẽ biểu đồ
 ├── scripts/
-│   ├── build.ps1
-│   └── build.sh
+│   ├── build.ps1, build.sh
+│   ├── run_bench.py, run_exp_b.py
+│   ├── measure_bc.py, balanced_c.py
+│   ├── check_results.py, plot_checks.py
+│   └── plot_results.py, plot_exp_b.py
+├── results/
+│   ├── README.md
+│   ├── exp_a/, exp_b/, exp_c/  # Các đợt đo trên i5
+│   └── exp_b_*, charts/        # Dữ liệu và biểu đồ trên Ryzen
 └── docs/
     ├── pcam_histogram.md
-    └── pcam_dot_product.md
+    ├── pcam_dot_product.md
+    └── report_member2_histogram_analysis.md
 ```
+
+## Thư viện sử dụng
+
+| Thành phần | Vai trò và phiên bản | Nguồn và giấy phép |
+|---|---|---|
+| OpenMP | Chạy các vòng lặp song song. Máy i5 dùng GCC 16.2.0 với libgomp, máy Ryzen dùng MSVC 19.44 với OpenMP. | [libgomp, GPLv3+ kèm ngoại lệ GCC Runtime Library](https://github.com/gcc-mirror/gcc/blob/master/libgomp/parallel.c) và [điều khoản Visual Studio](https://visualstudio.microsoft.com/license-terms/) |
+| Matplotlib | Vẽ biểu đồ. Các hình trên i5 dùng 3.11.2, trên Ryzen dùng 3.11.0. | [Matplotlib License](https://matplotlib.org/stable/project/license.html) |
+| NumPy | Xử lý mảng trong `plot_exp_b.py`. Môi trường kiểm tra trên i5 dùng 2.5.5. Dữ liệu Ryzen không ghi phiên bản NumPy. | [BSD 3-Clause](https://numpy.org/doc/stable/license.html) |
 
 ## Dữ liệu thực nghiệm
 
@@ -85,18 +103,18 @@ Nếu executable báo thiếu DLL hoặc CTest báo `0xc0000135`, kiểm tra CMa
 Mở PowerShell tại thư mục gốc dự án, nơi có tệp `CMakeLists.txt`.
 
 ```powershell
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
 cmake --build build --config Release
 ctest --test-dir build -C Release --output-on-failure
 ```
 
 Với Ninja thường, hai executable benchmark nằm trong `build\`. Generator nhiều cấu hình như Visual Studio thường đặt bản Release trong `build\Release\`. Nếu thư mục build đã dùng generator khác, chọn một thư mục mới bằng `-B` và dùng cùng thư mục đó ở bước build, CTest và khi gọi executable.
 
-Có thể dùng `.\scripts\build.ps1 -Generator Ninja -BuildDir build` cho cùng quy trình Windows. Tùy chọn `-ForceFallback` dùng `g++` để chạy hai bộ kiểm thử histogram. Muốn kiểm cả hai bài và chạy đủ sáu ca, dùng quy trình CMake và CTest.
+Có thể dùng `.\scripts\build.ps1 -Generator Ninja -BuildDir build` cho cùng quy trình Windows. Tùy chọn `-ForceFallback` dùng `g++` để chạy hai bộ kiểm thử histogram. Muốn kiểm cả hai bài và chạy đủ tám ca với Python 3.10+, dùng quy trình CMake và CTest.
 
 Trên Linux, với GCC có OpenMP và CMake/CTest phù hợp, chạy `bash scripts/build.sh` từ gốc repo. Để dùng đúng thư mục theo quy trình Ninja ở trên, có thể chọn `-G Ninja` khi cấu hình. Executable trên Linux dùng dạng `./build/histogram_bench` và `./build/dot_product`. Quy trình chính được kiểm với GCC/MinGW trên Windows. Bản tích hợp `db25422` cũng đã được kiểm trên Debian 13 với GCC và Ninja.
 
-### Sáu bộ kiểm thử CTest
+### Các bộ kiểm thử CTest
 
 | Ca kiểm thử | Nội dung |
 |---|---|
@@ -106,8 +124,12 @@ Trên Linux, với GCC có OpenMP và CMake/CTest phù hợp, chạy `bash scrip
 | `dot_product_correctness` | Kiểm tích vô hướng tuần tự và OpenMP, gồm trường hợp biên và tổng vượt phạm vi 32 bit. |
 | `dot_product_thread_limit_4` | Chạy lại bộ tích vô hướng dưới `OMP_THREAD_LIMIT=4`. |
 | `TestHistogramLocal` | Đối chiếu Local và Padded, kiểm vùng nhớ phụ trợ và cách ly theo cache line 64 byte. |
+| `histogram_all_bin_counts` | So bốn phương án với bảng tần suất độc lập cho B từ 1 đến 256. |
+| `benchmark_pipeline` | Với Python 3.10+, kiểm CLI, CSV, thống kê, số luồng, mốc Serial, nối đợt đo và phát hiện dữ liệu sai. Nếu Python có Matplotlib, bộ kiểm thử cũng kiểm các điểm trên hình A và vẽ B với một phân phối. |
 
-Kết quả mong đợi là `100% tests passed, 0 tests failed out of 6`. Dùng `-R` để chọn ca theo tên. Thêm `-V` để xem chi tiết cả khi test thành công, hoặc `--output-on-failure` để xem đầu ra của ca bị lỗi.
+Nếu thiếu Matplotlib, CTest vẫn có thể đạt 8/8. Khi đó `benchmark_pipeline` báo `OK (skipped=2)` vì bỏ qua kiểm tra biểu đồ A và kiểm tra lọc, vẽ biểu đồ B. Xem [cách chạy đủ 9 ca Python](results/README.md#tái-lập-từ-checkout-sạch).
+
+Kết quả mong đợi là `100% tests passed, 0 tests failed out of 8` khi có Python 3.10+ và 7 ca khi thiếu Python phù hợp. Dùng `-R` để chọn ca theo tên. Thêm `-V` để xem chi tiết cả khi test thành công, hoặc `--output-on-failure` để xem đầu ra của ca bị lỗi.
 
 ```powershell
 ctest --test-dir build -C Release -R '^histogram_correctness$' --output-on-failure
@@ -156,3 +178,5 @@ Các lệnh sau dùng executable của Ninja trong `build\`. Cấu hình mẫu d
 - [PCAM histogram](docs/pcam_histogram.md)
 - [PCAM tích vô hướng](docs/pcam_dot_product.md)
 - [Lịch sử và phân công đóng góp](CONTRIBUTIONS.md)
+- [Kết quả và hướng dẫn tái lập thực nghiệm A](results/exp_a/README.md)
+- [Kết quả A/B/C trên i5, cách kiểm số liệu, chạy lại và vẽ biểu đồ](results/README.md)

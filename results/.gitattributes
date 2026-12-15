@@ -1,0 +1,10 @@
+# Preserve measured data and logs in the three i5 datasets.
+exp_a/*.csv -text whitespace=cr-at-eol
+exp_a/*.json -text whitespace=cr-at-eol
+exp_a/*.log -text whitespace=cr-at-eol
+exp_b/*.csv -text whitespace=cr-at-eol
+exp_b/*.json -text whitespace=cr-at-eol
+exp_b/*.log -text whitespace=cr-at-eol
+exp_c/*.csv -text whitespace=cr-at-eol
+exp_c/*.json -text whitespace=cr-at-eol
+exp_c/*.log -text whitespace=cr-at-eol

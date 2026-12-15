@@ -1,17 +1,9 @@
 #!/usr/bin/env python3
-"""
-Script benchmark dung chung cho Chu de 4 (TTSS MI4364 - Thanh vien 3).
+"""Chạy thử (pilot, single) hoặc đo Histogram (A, B) và tích vô hướng (C).
 
-Ho tro:
-  - --group pilot  : Chay pilot de khao sat 3 muc N va muc thread P phu hop phan cung.
-  - --group single : Chay 1 cau hinh mau (serial + omp tai 1 muc N, p) cho moc Tuan 3.
-  - --group C      : Chay ma tran thi nghiem C (tich vo huong: 3 kich thuoc x serial/omp).
-  - --group A / B  : Khung chay ma tran A/B cho Histogram (TV1 & TV2 gop ma nguon o Tuan 2-4).
-
-Nguyen tac an toan du lieu:
-  - Mac dinh KHONG ghi de (if-exists=error) khi file raw.csv hoac config CSV da ton tai.
-  - Luon luu tung lan chay vao raw.csv, tinh median, Q1, Q3, IQR, min, max, speedup, efficiency vao summary.csv.
-  - Ghi nhan so thread thuc te (threads_actual) ben canh threads_req va thong tin moi truong.
+raw.csv lưu từng lượt đo và số luồng thực tế. summary.csv tổng hợp thời gian,
+speedup và hiệu suất theo cấu hình. Mặc định, chương trình dừng nếu tệp kết quả
+đã tồn tại. Dùng --if-exists append để thêm cấu hình mới vào một đợt tương thích.
 """
 
 from __future__ import annotations
@@ -277,13 +269,13 @@ def parse_int_list(raw: str) -> List[int]:
     for part in raw.split(","):
         part = part.strip()
         if not part:
-            continue
+            raise ValueError("Danh sach so nguyen co muc rong.")
         v = int(part)
         if v <= 0:
             raise ValueError(f"Gia tri phai > 0: {v}")
         vals.append(v)
-    if not vals:
-        raise ValueError("Danh sach so nguyen khong duoc rong.")
+    if len(set(vals)) != len(vals):
+        raise ValueError("Danh sach so nguyen co muc trung lap.")
     return vals
 
 
@@ -300,20 +292,20 @@ def resolve_output_targets(
     summary_csv = output_dir / "summary.csv"
     configs_dir = output_dir / "configs"
 
-    if not raw_csv.exists() and not summary_csv.exists():
+    if not any(p.exists() for p in (raw_csv, summary_csv, output_dir / "environment.json")):
         return raw_csv, summary_csv, configs_dir, "fresh"
 
     if if_exists == "error":
         raise FileExistsError(
             f"Tep ket qua da ton tai tai '{output_dir}'. "
             "De tranh ghi de nham du lieu da do, hay chon mot trong cac cach sau:\n"
-            "  1) Dung --tag <ten_moi> hoac --output-dir <thu_muc_moi>\n"
+            "  1) Dung --output-dir <thu_muc_moi>\n"
             "  2) Dung --if-exists append (neu muon noi them nhom/cau hinh moi)\n"
             "  3) Dung --if-exists new-tag (tu tao thu muc kem timestamp)\n"
             "  4) Dung --if-exists overwrite (neu chu dong muon ghi de)"
         )
     if if_exists == "new-tag":
-        stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        stamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
         tagged_dir = output_dir / f"{run_tag}_{stamp}"
         return (
             tagged_dir / "raw.csv",
@@ -322,6 +314,10 @@ def resolve_output_targets(
             "fresh",
         )
     if if_exists == "append":
+        if not all(p.is_file() for p in (raw_csv, summary_csv, output_dir / "environment.json")):
+            raise FileExistsError("Append requires raw.csv, summary.csv and environment.json.")
+        if any((output_dir / f).exists() for f in ("wall.csv", "provenance.json", "bin-checks.log")):
+            raise FileExistsError("Cannot append to a measured dataset with separate logs. Use a new directory.")
         return raw_csv, summary_csv, configs_dir, "append"
     if if_exists == "overwrite":
         return raw_csv, summary_csv, configs_dir, "overwrite"
@@ -584,7 +580,12 @@ def build_tasks(args: argparse.Namespace) -> List[Dict[str, Any]]:
     sizes = parse_int_list(args.sizes)
     threads_list = parse_int_list(args.threads_list)
     bins_list = parse_int_list(args.bins_list)
-    dists = [d.strip() for d in args.dists.split(",") if d.strip()]
+    dists = [d.strip() for d in args.dists.split(",")]
+    if args.group in ("A", "B"):
+        if not set(dists) <= {"uniform", "skewed"} or len(set(dists)) != len(dists):
+            raise ValueError("--dists requires uniform and/or skewed, without duplicates or empty entries.")
+        if any(b > 256 for b in bins_list):
+            raise ValueError("--bins-list must contain values in 1..256.")
 
     tasks: List[Dict[str, Any]] = []
     hist_par_modes = ("atomic", "local", "padded") if getattr(args, "include_padded", False) else ("atomic", "local")
@@ -751,9 +752,17 @@ def main() -> int:
         return 1
 
     run_tag = args.tag.strip() or f"group_{args.group}"
-    sizes = parse_int_list(args.sizes)
-    threads_list = parse_int_list(args.threads_list)
-    tasks = build_tasks(args)
+    try:
+        tasks = build_tasks(args)
+    except ValueError as exc:
+        parser.error(str(exc))
+    if not tasks:
+        parser.error("No configurations to run.")
+    if args.warmup < 0:
+        parser.error("--warmup must be non-negative.")
+    seed_bits = 64 if args.group in ("A", "B") else 32
+    if not 0 <= args.seed < (1 << seed_bits):
+        parser.error(f"--seed must fit an unsigned {seed_bits}-bit integer.")
 
     needs_dot = any(t["problem"] == "dot_product" for t in tasks)
     needs_hist = any(t["problem"] == "histogram" for t in tasks)
@@ -819,6 +828,20 @@ def main() -> int:
         print(f"Loi chong ghi de: {ex}", file=sys.stderr)
         return 1
 
+    env_json_path = raw_csv.parent / "environment.json"
+    all_raw_rows = []
+    batches = []
+    if write_mode == "append":
+        previous = json.loads(env_json_path.read_text(encoding="utf-8"))
+        batches = previous.get("batches", [previous])
+        all_raw_rows = read_csv_rows(raw_csv)
+        if not batches or not all_raw_rows or list(all_raw_rows[0]) != RAW_COLUMNS:
+            parser.error("Incomplete or incompatible results. Use a new output directory.")
+        expected_summary = [{k: str(row[k]) for k in SUMMARY_COLUMNS}
+                            for row in compute_summary_rows(all_raw_rows)]
+        if expected_summary != read_csv_rows(summary_csv):
+            parser.error("Existing summary.csv does not match raw.csv. Refusing to append.")
+
     cpu_model = detect_cpu_name()
     physical_cores = detect_physical_cores()
     logical_cpus = str(os.cpu_count() or "Unknown")
@@ -834,6 +857,17 @@ def main() -> int:
     )
     print(f"Phan cung: {cpu_model} | physical={physical_cores} | logical={logical_cpus} | RAM={ram_gb} GB | OS={os_plat}")
 
+    # Check the entire batch before creating any per-configuration files.
+    existing_ids = {row["config_id"] for row in all_raw_rows}
+    for t in tasks:
+        suffix = f"_dist{t['dist']}_b{t['bins']}" if t["problem"] == "histogram" else ""
+        config_id = (f"{args.group}_{t['problem']}_{t['mode']}{suffix}"
+                     f"_n{t['n']}_p{t['threads_req']}_seed{args.seed}")
+        path = configs_dir / args.group / f"{config_id}.csv"
+        if config_id in existing_ids or (path.exists() and write_mode != "overwrite"):
+            parser.error(f"Configuration already exists: {config_id}. Use --if-exists new-tag.")
+        t["config_id"] = config_id
+
     for idx, t in enumerate(tasks, start=1):
         problem = t["problem"]
         mode = t["mode"]
@@ -842,25 +876,9 @@ def main() -> int:
         dist = t["dist"]
         threads_req = t["threads_req"]
 
-        if problem == "dot_product":
-            config_id = f"{args.group}_{problem}_{mode}_n{n}_p{threads_req}_seed{args.seed}"
-            active_bin = dot_bin
-            assert active_bin is not None
-        else:
-            config_id = (
-                f"{args.group}_{problem}_{mode}_dist{dist}_b{bins}_n{n}_p{threads_req}_seed{args.seed}"
-            )
-            active_bin = hist_bin
-            assert active_bin is not None
-
+        config_id = t["config_id"]
+        active_bin = dot_bin if problem == "dot_product" else hist_bin
         cfg_csv = configs_dir / args.group / f"{config_id}.csv"
-        if cfg_csv.exists() and write_mode != "overwrite":
-            print(
-                f"Loi chong ghi de: Tep cau hinh '{cfg_csv}' da ton tai. "
-                "Hay dung --tag khac hoac --if-exists new-tag / overwrite.",
-                file=sys.stderr,
-            )
-            return 1
 
         if active_bin not in bin_info_cache:
             bin_info_cache[active_bin] = probe_binary_info(active_bin)
@@ -926,9 +944,6 @@ def main() -> int:
 
         write_csv(cfg_csv, RAW_COLUMNS, cfg_rows)
 
-    all_raw_rows: List[Dict[str, Any]] = []
-    if write_mode == "append" and raw_csv.exists():
-        all_raw_rows.extend(read_csv_rows(raw_csv))
     all_raw_rows.extend(new_raw_rows)
 
     summary_rows = compute_summary_rows(all_raw_rows)
@@ -963,12 +978,15 @@ def main() -> int:
         "seed": args.seed,
         "warmup": args.warmup,
         "reps": args.reps,
-        "sizes": sizes,
-        "threads_list": threads_list,
+        "sizes": sorted({t["n"] for t in tasks}),
+        "threads_list": sorted({t["threads_req"] for t in tasks if t["mode"] != "serial"}),
+        "config_ids": [t["config_id"] for t in tasks],
         "raw_csv": str(raw_csv),
         "summary_csv": str(summary_csv),
     }
-    env_json_path = raw_csv.parent / "environment.json"
+    if batches:
+        env_meta = {"batches": [*batches, env_meta],
+                    "raw_csv": str(raw_csv), "summary_csv": str(summary_csv)}
     env_json_path.write_text(json.dumps(env_meta, indent=2, ensure_ascii=False), encoding="utf-8")
 
     print(f"\nHoan tat! Da ghi:\n  - Raw CSV    : {raw_csv}\n  - Summary CSV: {summary_csv}\n  - Per-config : {configs_dir / args.group}\n  - Env JSON   : {env_json_path}")

@@ -11,6 +11,7 @@
 #include <numeric>
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 #ifdef _OPENMP
 #include <omp.h>
@@ -156,7 +157,7 @@ mi4364::Counts execute_once(const std::string& mode,
         hist::HistogramResult res =
             hist::compute_histogram_local_padded(data, bins, threads_req);
         actual_threads = res.actual_threads;
-        return res.bins;
+        return std::move(res.bins);
     }
     throw std::invalid_argument("Che do khong ho tro: " + mode);
 }

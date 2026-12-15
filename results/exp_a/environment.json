@@ -1,0 +1,25 @@
+{
+  "generated_at": "2026-12-10T18:13:43",
+  "experiment_group": "A",
+  "run_tag": "group_A",
+  "cpu_model": "Intel(R) Core(TM) i5-14400F",
+  "physical_cores": "10",
+  "logical_cpus": "16",
+  "ram_gb": "31.76",
+  "os_platform": "Windows-11-10.0.26200-SP0",
+  "seed": 42,
+  "warmup": 1,
+  "reps": 5,
+  "sizes": [
+    1000000,
+    10000000,
+    100000000
+  ],
+  "threads_list": [
+    1,
+    2,
+    6
+  ],
+  "raw_csv": "results\\exp_a\\raw.csv",
+  "summary_csv": "results\\exp_a\\summary.csv"
+}

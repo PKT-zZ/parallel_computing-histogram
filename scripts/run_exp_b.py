@@ -212,6 +212,18 @@ def main() -> int:
     parser.add_argument("--out-dir", default=str(PROJECT_ROOT / "results"), help="Thư mục lưu CSV")
     parser.add_argument("--overwrite", action="store_true", help="Cho phép ghi đè file CSV cũ")
     args = parser.parse_args()
+    if "serial" not in args.modes:
+        parser.error("--modes must include serial for speedup and efficiency")
+    if not set(args.dists) <= {"uniform", "skewed"}:
+        parser.error("--dists must use uniform or skewed")
+    if not set(args.modes) <= {"serial", "atomic", "local", "padded"}:
+        parser.error("Invalid --modes")
+    if any(len(values) != len(set(values)) for values in (args.modes, args.dists, args.bins)):
+        parser.error("Duplicate modes, distributions or bin counts")
+    if not all(1 <= b <= 256 for b in args.bins):
+        parser.error("--bins must contain values in 1..256")
+    if min(args.n, args.threads, args.reps) < 1 or args.warmup < 0 or not 0 <= args.seed < 2**64:
+        parser.error("Invalid n, threads, reps, warmup or seed")
 
     if args.reps < 5:
         print("[CANH BAO] Kế hoạch yêu cầu >= 5 lần đo/cấu hình.", file=sys.stderr)
@@ -224,7 +236,7 @@ def main() -> int:
     summary_path = out_dir / "exp_b_summary.csv"
     meta_path = out_dir / "exp_b_env.json"
 
-    if not args.overwrite and (raw_path.exists() or summary_path.exists()):
+    if not args.overwrite and (raw_path.exists() or summary_path.exists() or meta_path.exists()):
         print(
             f"[LOI] File kết quả đã tồn tại trong {out_dir}. "
             "Dùng --overwrite hoặc chọn --out-dir khác để tránh ghi đè nhầm.",
@@ -256,7 +268,7 @@ def main() -> int:
     serial_bin0_map: Dict[tuple, int] = {}
 
     # Đảm bảo đo serial trước để có mốc đối chiếu đúng đắn & speedup
-    ordered_modes = ["serial"] + [m for m in args.modes if m != "serial"] if "serial" in args.modes else args.modes
+    ordered_modes = ["serial"] + [m for m in args.modes if m != "serial"]
 
     for dist in args.dists:
         for b in args.bins:
@@ -276,6 +288,8 @@ def main() -> int:
                 )
                 # Kiểm tra khớp bin0 & total giữa các phương án cùng (dist, B)
                 bin0_val = int(rows[0]["bin0"])
+                if any(r["total"] != args.n or r["bin0"] != bin0_val for r in rows):
+                    raise RuntimeError(f"Inconsistent histogram for {mode}, {dist}, B={b}")
                 if mode == "serial":
                     serial_bin0_map[(dist, b)] = bin0_val
                 elif (dist, b) in serial_bin0_map and bin0_val != serial_bin0_map[(dist, b)]:
@@ -323,7 +337,7 @@ def main() -> int:
                     iqr = q3 - q1
                     t_min = times[0]
                     t_max = times[-1]
-                    t_serial = serial_median_map.get((dist, b), med)
+                    t_serial = serial_median_map[(dist, b)]
                     speedup = (t_serial / med) if med > 0.0 else 0.0
                     efficiency = (speedup / act_p) if act_p > 0 else 0.0
                     throughput = (args.n / (med / 1000.0)) / 1e6 if med > 0.0 else 0.0

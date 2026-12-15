@@ -1,0 +1,72 @@
+build-abc\histogram_bench.exe --mode all --n 100000000 --bins 16 --dist uniform --threads 6 --seed 42 --warmup 0 --reps 1
+run=1 mode=serial dist=uniform bins=16 n=100000000 seed=42 threads=1 bin0=6247315 total=100000000 time_ms=34.216500
+summary mode=serial dist=uniform bins=16 n=100000000 seed=42 threads=1 warmup=0 reps=1 bin0=6247315 median_ms=34.216500 iqr_ms=0.000000 min_ms=34.216500 max_ms=34.216500
+run=1 mode=atomic dist=uniform bins=16 n=100000000 seed=42 threads_req=6 threads=6 bin0=6247315 total=100000000 time_ms=1075.427600
+summary mode=atomic dist=uniform bins=16 n=100000000 seed=42 threads_req=6 threads=6 warmup=0 reps=1 bin0=6247315 median_ms=1075.427600 iqr_ms=0.000000 min_ms=1075.427600 max_ms=1075.427600
+run=1 mode=local dist=uniform bins=16 n=100000000 seed=42 threads_req=6 threads=6 bin0=6247315 total=100000000 time_ms=27.004100
+summary mode=local dist=uniform bins=16 n=100000000 seed=42 threads_req=6 threads=6 warmup=0 reps=1 bin0=6247315 median_ms=27.004100 iqr_ms=0.000000 min_ms=27.004100 max_ms=27.004100
+compare mode=atomic dist=uniform bins=16 n=100000000 seed=42 threads_req=6 threads=6 match=1 speedup=0.0318 efficiency=0.0053
+compare mode=local dist=uniform bins=16 n=100000000 seed=42 threads_req=6 threads=6 match=1 speedup=1.2671 efficiency=0.2112
+
+
+exit=0
+build-abc\histogram_bench.exe --mode all --n 100000000 --bins 16 --dist skewed --threads 6 --seed 42 --warmup 0 --reps 1
+run=1 mode=serial dist=skewed bins=16 n=100000000 seed=42 threads=1 bin0=90624452 total=100000000 time_ms=139.022800
+summary mode=serial dist=skewed bins=16 n=100000000 seed=42 threads=1 warmup=0 reps=1 bin0=90624452 median_ms=139.022800 iqr_ms=0.000000 min_ms=139.022800 max_ms=139.022800
+run=1 mode=atomic dist=skewed bins=16 n=100000000 seed=42 threads_req=6 threads=6 bin0=90624452 total=100000000 time_ms=1037.712700
+summary mode=atomic dist=skewed bins=16 n=100000000 seed=42 threads_req=6 threads=6 warmup=0 reps=1 bin0=90624452 median_ms=1037.712700 iqr_ms=0.000000 min_ms=1037.712700 max_ms=1037.712700
+run=1 mode=local dist=skewed bins=16 n=100000000 seed=42 threads_req=6 threads=6 bin0=90624452 total=100000000 time_ms=36.697800
+summary mode=local dist=skewed bins=16 n=100000000 seed=42 threads_req=6 threads=6 warmup=0 reps=1 bin0=90624452 median_ms=36.697800 iqr_ms=0.000000 min_ms=36.697800 max_ms=36.697800
+compare mode=atomic dist=skewed bins=16 n=100000000 seed=42 threads_req=6 threads=6 match=1 speedup=0.1340 efficiency=0.0223
+compare mode=local dist=skewed bins=16 n=100000000 seed=42 threads_req=6 threads=6 match=1 speedup=3.7883 efficiency=0.6314
+
+
+exit=0
+build-abc\histogram_bench.exe --mode all --n 100000000 --bins 64 --dist uniform --threads 6 --seed 42 --warmup 0 --reps 1
+run=1 mode=serial dist=uniform bins=64 n=100000000 seed=42 threads=1 bin0=1561881 total=100000000 time_ms=47.495500
+summary mode=serial dist=uniform bins=64 n=100000000 seed=42 threads=1 warmup=0 reps=1 bin0=1561881 median_ms=47.495500 iqr_ms=0.000000 min_ms=47.495500 max_ms=47.495500
+run=1 mode=atomic dist=uniform bins=64 n=100000000 seed=42 threads_req=6 threads=6 bin0=1561881 total=100000000 time_ms=853.395500
+summary mode=atomic dist=uniform bins=64 n=100000000 seed=42 threads_req=6 threads=6 warmup=0 reps=1 bin0=1561881 median_ms=853.395500 iqr_ms=0.000000 min_ms=853.395500 max_ms=853.395500
+run=1 mode=local dist=uniform bins=64 n=100000000 seed=42 threads_req=6 threads=6 bin0=1561881 total=100000000 time_ms=15.875000
+summary mode=local dist=uniform bins=64 n=100000000 seed=42 threads_req=6 threads=6 warmup=0 reps=1 bin0=1561881 median_ms=15.875000 iqr_ms=0.000000 min_ms=15.875000 max_ms=15.875000
+compare mode=atomic dist=uniform bins=64 n=100000000 seed=42 threads_req=6 threads=6 match=1 speedup=0.0557 efficiency=0.0093
+compare mode=local dist=uniform bins=64 n=100000000 seed=42 threads_req=6 threads=6 match=1 speedup=2.9918 efficiency=0.4986
+
+
+exit=0
+build-abc\histogram_bench.exe --mode all --n 100000000 --bins 64 --dist skewed --threads 6 --seed 42 --warmup 0 --reps 1
+run=1 mode=serial dist=skewed bins=64 n=100000000 seed=42 threads=1 bin0=90156273 total=100000000 time_ms=151.346500
+summary mode=serial dist=skewed bins=64 n=100000000 seed=42 threads=1 warmup=0 reps=1 bin0=90156273 median_ms=151.346500 iqr_ms=0.000000 min_ms=151.346500 max_ms=151.346500
+run=1 mode=atomic dist=skewed bins=64 n=100000000 seed=42 threads_req=6 threads=6 bin0=90156273 total=100000000 time_ms=1039.651900
+summary mode=atomic dist=skewed bins=64 n=100000000 seed=42 threads_req=6 threads=6 warmup=0 reps=1 bin0=90156273 median_ms=1039.651900 iqr_ms=0.000000 min_ms=1039.651900 max_ms=1039.651900
+run=1 mode=local dist=skewed bins=64 n=100000000 seed=42 threads_req=6 threads=6 bin0=90156273 total=100000000 time_ms=29.315600
+summary mode=local dist=skewed bins=64 n=100000000 seed=42 threads_req=6 threads=6 warmup=0 reps=1 bin0=90156273 median_ms=29.315600 iqr_ms=0.000000 min_ms=29.315600 max_ms=29.315600
+compare mode=atomic dist=skewed bins=64 n=100000000 seed=42 threads_req=6 threads=6 match=1 speedup=0.1456 efficiency=0.0243
+compare mode=local dist=skewed bins=64 n=100000000 seed=42 threads_req=6 threads=6 match=1 speedup=5.1627 efficiency=0.8604
+
+
+exit=0
+build-abc\histogram_bench.exe --mode all --n 100000000 --bins 256 --dist uniform --threads 6 --seed 42 --warmup 0 --reps 1
+run=1 mode=serial dist=uniform bins=256 n=100000000 seed=42 threads=1 bin0=391020 total=100000000 time_ms=37.245000
+summary mode=serial dist=uniform bins=256 n=100000000 seed=42 threads=1 warmup=0 reps=1 bin0=391020 median_ms=37.245000 iqr_ms=0.000000 min_ms=37.245000 max_ms=37.245000
+run=1 mode=atomic dist=uniform bins=256 n=100000000 seed=42 threads_req=6 threads=6 bin0=391020 total=100000000 time_ms=717.711200
+summary mode=atomic dist=uniform bins=256 n=100000000 seed=42 threads_req=6 threads=6 warmup=0 reps=1 bin0=391020 median_ms=717.711200 iqr_ms=0.000000 min_ms=717.711200 max_ms=717.711200
+run=1 mode=local dist=uniform bins=256 n=100000000 seed=42 threads_req=6 threads=6 bin0=391020 total=100000000 time_ms=16.326800
+summary mode=local dist=uniform bins=256 n=100000000 seed=42 threads_req=6 threads=6 warmup=0 reps=1 bin0=391020 median_ms=16.326800 iqr_ms=0.000000 min_ms=16.326800 max_ms=16.326800
+compare mode=atomic dist=uniform bins=256 n=100000000 seed=42 threads_req=6 threads=6 match=1 speedup=0.0519 efficiency=0.0086
+compare mode=local dist=uniform bins=256 n=100000000 seed=42 threads_req=6 threads=6 match=1 speedup=2.2812 efficiency=0.3802
+
+
+exit=0
+build-abc\histogram_bench.exe --mode all --n 100000000 --bins 256 --dist skewed --threads 6 --seed 42 --warmup 0 --reps 1
+run=1 mode=serial dist=skewed bins=256 n=100000000 seed=42 threads=1 bin0=90039111 total=100000000 time_ms=136.455600
+summary mode=serial dist=skewed bins=256 n=100000000 seed=42 threads=1 warmup=0 reps=1 bin0=90039111 median_ms=136.455600 iqr_ms=0.000000 min_ms=136.455600 max_ms=136.455600
+run=1 mode=atomic dist=skewed bins=256 n=100000000 seed=42 threads_req=6 threads=6 bin0=90039111 total=100000000 time_ms=994.625700
+summary mode=atomic dist=skewed bins=256 n=100000000 seed=42 threads_req=6 threads=6 warmup=0 reps=1 bin0=90039111 median_ms=994.625700 iqr_ms=0.000000 min_ms=994.625700 max_ms=994.625700
+run=1 mode=local dist=skewed bins=256 n=100000000 seed=42 threads_req=6 threads=6 bin0=90039111 total=100000000 time_ms=28.300300
+summary mode=local dist=skewed bins=256 n=100000000 seed=42 threads_req=6 threads=6 warmup=0 reps=1 bin0=90039111 median_ms=28.300300 iqr_ms=0.000000 min_ms=28.300300 max_ms=28.300300
+compare mode=atomic dist=skewed bins=256 n=100000000 seed=42 threads_req=6 threads=6 match=1 speedup=0.1372 efficiency=0.0229
+compare mode=local dist=skewed bins=256 n=100000000 seed=42 threads_req=6 threads=6 match=1 speedup=4.8217 efficiency=0.8036
+
+
+exit=0
