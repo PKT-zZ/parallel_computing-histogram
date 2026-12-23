@@ -1,0 +1,28 @@
+{
+  "observed": "2026-12-23T15:23:04.7828490+07:00",
+  "started": "2026-12-23T15:23:04.0258917+07:00",
+  "image": "<BUILD>\\histogram_bench.exe",
+  "pid": 16960,
+  "modules": [
+    {
+      "name": "libgcc_s_seh-1.dll",
+      "path": "<MINGW>\\bin\\libgcc_s_seh-1.dll",
+      "sha256": "3974EAAB76D816A2011DC313A8470B3CCD4CA88CBD5BA00C25815F8187DFA7CC"
+    },
+    {
+      "name": "libstdc++-6.dll",
+      "path": "<MINGW>\\bin\\libstdc++-6.dll",
+      "sha256": "0F6565D34F27F94F15DE75BF9DAB725BE93FECF9B5FBB23130EA598536E6995D"
+    },
+    {
+      "name": "libgomp-1.dll",
+      "path": "<MINGW>\\bin\\libgomp-1.dll",
+      "sha256": "5CBFBFBF8E9FA7507958A02C06CDC02B595A739399AC34228848FD6B54985383"
+    },
+    {
+      "name": "libwinpthread-1.dll",
+      "path": "<MINGW>\\bin\\libwinpthread-1.dll",
+      "sha256": "05C11CF29AA7A1720E42E7004203F15D07ED409885050F5B7190EF4EED9E746D"
+    }
+  ]
+}

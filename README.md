@@ -42,11 +42,15 @@ Histogram hỗ trợ `B=1..256`, ánh xạ giá trị `x` vào bin `floor(x * B 
 │   ├── build.ps1, build.sh
 │   ├── run_bench.py, run_exp_b.py
 │   ├── measure_bc.py, balanced_c.py
+│   ├── run_thread_scaling.py, confirm_thread_scaling.py
+│   ├── analyze_thread_scaling.py, check_thread_scaling.py, plot_thread_scaling.py
 │   ├── check_results.py, plot_checks.py
 │   └── plot_results.py, plot_exp_b.py
 ├── results/
 │   ├── README.md
 │   ├── exp_a/, exp_b/, exp_c/  # Các đợt đo trên i5
+│   ├── exp_d/, exp_e/         # Khảo sát tám mức luồng và đo xác nhận
+│   ├── verification_de/       # Nhật ký kiểm tra D/E
 │   └── exp_b_*, charts/        # Dữ liệu và biểu đồ trên Ryzen
 └── docs/
     ├── pcam_histogram.md
@@ -59,7 +63,7 @@ Histogram hỗ trợ `B=1..256`, ánh xạ giá trị `x` vào bin `floor(x * B 
 | Thành phần | Vai trò và phiên bản | Nguồn và giấy phép |
 |---|---|---|
 | OpenMP | Chạy các vòng lặp song song. Máy i5 dùng GCC 16.2.0 với libgomp, máy Ryzen dùng MSVC 19.44 với OpenMP. | [libgomp, GPLv3+ kèm ngoại lệ GCC Runtime Library](https://github.com/gcc-mirror/gcc/blob/master/libgomp/parallel.c) và [điều khoản Visual Studio](https://visualstudio.microsoft.com/license-terms/) |
-| Matplotlib | Vẽ biểu đồ. Các hình trên i5 dùng 3.11.2, trên Ryzen dùng 3.11.0. | [Matplotlib License](https://matplotlib.org/stable/project/license.html) |
+| Matplotlib | Vẽ biểu đồ A/B/C. Các hình trên i5 dùng 3.11.2, trên Ryzen dùng 3.11.0. | [Matplotlib License](https://matplotlib.org/stable/project/license.html) |
 | NumPy | Xử lý mảng trong `plot_exp_b.py`. Môi trường kiểm tra trên i5 dùng 2.5.5. Dữ liệu Ryzen không ghi phiên bản NumPy. | [BSD 3-Clause](https://numpy.org/doc/stable/license.html) |
 
 ## Dữ liệu thực nghiệm
@@ -72,6 +76,23 @@ Hai chương trình tự sinh dữ liệu trong bộ nhớ. Người chạy có 
 Dùng `--n` để chọn kích thước, `--seed` để chọn seed và `--dist` để chọn phân phối histogram. Chế độ `all` của histogram và `both` của tích vô hướng sinh đầu vào một lần trước khi bắt đầu đo thời gian và dùng chung đầu vào cho các phương án so sánh.
 
 Để tái lập kết quả, ghi lại commit, seed, tham số và môi trường đo. Với histogram, cách cài đặt phân phối và xáo trộn của thư viện chuẩn C++ có thể ảnh hưởng đến dãy dữ liệu sinh ra. Hãy dùng cùng toolchain khi cần tái tạo đúng dãy. Có thể sinh lại các mảng đầu vào lớn từ lệnh đã lưu.
+
+## Khảo sát số luồng trên i5-14400F
+
+Đợt D đo Histogram với 256 bin, hai phân phối và hai phiên bản song song (Atomic, Local + Merge). Đợt E đo tích vô hướng với OpenMP reduction. Cả hai so sánh Serial với các bản song song ở **1, 2, 4, 6, 8, 10, 12 và 16 luồng**.
+
+Với 10⁸ byte đầu vào, Local 16 luồng giảm trung vị thời gian thuật toán 42,56% trên dữ liệu đều và 49,33% trên dữ liệu lệch so với Local 6 luồng. Với 10⁸ cặp phần tử, mức giảm tương ứng của tích vô hướng là 13,15%. Trong tám mức đã thử, 16 luồng tiếp tục dẫn đầu khi đo lại ở cả ba trường hợp này. Ở kích thước 10⁷, cả ba trường hợp đều đổi mức dẫn đầu khi đo lại.
+
+[Phân tích và biểu đồ](results/THREAD_SCALING.md) · [Thiết kế và cách đo lại](results/THREAD_SCALING_METHOD.md) · [Histogram D](results/exp_d/) · [Tích vô hướng E](results/exp_e/)
+
+Từ thư mục gốc, dùng Python 3.10 trở lên để kiểm tra các số đo đã lưu. Hai lệnh chỉ cần thư viện chuẩn, không chạy lại benchmark.
+
+```powershell
+python -B scripts/check_thread_scaling.py --root results --with-confirmation
+python -B scripts/confirm_thread_scaling.py --root results
+```
+
+Lệnh đầu báo `D: PASS` và `E: PASS` khi các kiểm tra đạt. Lệnh thứ hai báo `D confirmation PASS 486 processes` và `E confirmation PASS 243 processes`. Thời gian đo mới có thể khác do máy và điều kiện thực nghiệm.
 
 ## Chuẩn bị môi trường
 
@@ -98,7 +119,7 @@ $env:Path = "$mingwBin;$env:Path"
 
 Nếu executable báo thiếu DLL hoặc CTest báo `0xc0000135`, kiểm tra CMake đã chọn compiler nào trong `build/CMakeCache.txt`. Đưa thư mục `bin` của **chính bộ MinGW đó** vào PATH của terminal chạy test. Sau khi cập nhật User PATH, mở terminal mới trước khi chạy lại. DLL runtime phải đến từ cùng toolchain với compiler.
 
-## Build và kiểm thử
+## Biên dịch và kiểm thử
 
 Mở PowerShell tại thư mục gốc dự án, nơi có tệp `CMakeLists.txt`.
 
@@ -114,34 +135,9 @@ Có thể dùng `.\scripts\build.ps1 -Generator Ninja -BuildDir build` cho cùng
 
 Trên Linux, với GCC có OpenMP và CMake/CTest phù hợp, chạy `bash scripts/build.sh` từ gốc repo. Để dùng đúng thư mục theo quy trình Ninja ở trên, có thể chọn `-G Ninja` khi cấu hình. Executable trên Linux dùng dạng `./build/histogram_bench` và `./build/dot_product`. Quy trình chính được kiểm với GCC/MinGW trên Windows. Bản tích hợp `db25422` cũng đã được kiểm trên Debian 13 với GCC và Ninja.
 
-### Các bộ kiểm thử CTest
+Khi CMake tìm thấy Python 3.10 trở lên, CTest có tám mục. Kết quả mong đợi là `100% tests passed`. Nếu không tìm thấy Python phù hợp, CTest có bảy mục. Nếu thiếu Matplotlib, hai ca kiểm tra biểu đồ trong mục Python được bỏ qua. Xem [hướng dẫn chạy đầy đủ bộ kiểm tra Python](results/README.md#tái-lập-từ-checkout-sạch).
 
-| Ca kiểm thử | Nội dung |
-|---|---|
-| `histogram_correctness` | So từng bin của Serial, Atomic và Local trên dữ liệu tính tay, dữ liệu sinh và các trường hợp biên. |
-| `histogram_thread_limit_4` | Chạy lại bộ histogram dưới `OMP_THREAD_LIMIT=4` để kiểm số luồng thực tế. |
-| `histogram_bench_smoke` | Chạy nhanh CLI histogram ở chế độ `all` và đối chiếu ba phương án. |
-| `dot_product_correctness` | Kiểm tích vô hướng tuần tự và OpenMP, gồm trường hợp biên và tổng vượt phạm vi 32 bit. |
-| `dot_product_thread_limit_4` | Chạy lại bộ tích vô hướng dưới `OMP_THREAD_LIMIT=4`. |
-| `TestHistogramLocal` | Đối chiếu Local và Padded, kiểm vùng nhớ phụ trợ và cách ly theo cache line 64 byte. |
-| `histogram_all_bin_counts` | So bốn phương án với bảng tần suất độc lập cho B từ 1 đến 256. |
-| `benchmark_pipeline` | Với Python 3.10+, kiểm CLI, CSV, thống kê, số luồng, mốc Serial, nối đợt đo và phát hiện dữ liệu sai. Nếu Python có Matplotlib, bộ kiểm thử cũng kiểm các điểm trên hình A và vẽ B với một phân phối. |
-
-Nếu thiếu Matplotlib, CTest vẫn có thể đạt 8/8. Khi đó `benchmark_pipeline` báo `OK (skipped=2)` vì bỏ qua kiểm tra biểu đồ A và kiểm tra lọc, vẽ biểu đồ B. Xem [cách chạy đủ 9 ca Python](results/README.md#tái-lập-từ-checkout-sạch).
-
-Kết quả mong đợi là `100% tests passed, 0 tests failed out of 8` khi có Python 3.10+ và 7 ca khi thiếu Python phù hợp. Dùng `-R` để chọn ca theo tên. Thêm `-V` để xem chi tiết cả khi test thành công, hoặc `--output-on-failure` để xem đầu ra của ca bị lỗi.
-
-```powershell
-ctest --test-dir build -C Release -R '^histogram_correctness$' --output-on-failure
-ctest --test-dir build -C Release -R '^dot_product_thread_limit_4$' -V
-```
-
-Bộ test có sẵn hai ví dụ tính tay.
-
-- Histogram với `[0, 15, 16, 255]` và `B=16` cho bin 0 bằng 2, bin 1 và bin 15 bằng 1. Các bin còn lại bằng 0.
-- Tích vô hướng của `[1, 2, 3]` và `[4, 5, 6]` bằng `1×4 + 2×5 + 3×6 = 32`.
-
-## Chạy benchmark
+## Chạy thử benchmark
 
 Các lệnh sau dùng executable của Ninja trong `build\`. Cấu hình mẫu dành cho chạy thử và kiểm tra đầu ra.
 
@@ -156,7 +152,7 @@ Các lệnh sau dùng executable của Ninja trong `build\`. Cấu hình mẫu d
 
 | Tham số | Ý nghĩa |
 |---|---|
-| `--mode` | Histogram dùng `serial`, `atomic`, `local`, `padded` hoặc `all` để so sánh Serial, Atomic và Local. Tích vô hướng dùng `serial`, `omp` hoặc `both`. |
+| `--mode` | Histogram dùng `serial`, `atomic`, `local` hoặc `padded` để chạy từng phương án, còn `all` so sánh Serial, Atomic và Local. Tích vô hướng dùng `serial` hoặc `omp` để chạy riêng, `both` để so sánh. |
 | `--n`, `--seed` | Kích thước đầu vào và seed của bộ sinh. |
 | `--threads` | Số luồng yêu cầu cho phương án song song. Serial dùng một luồng. |
 | `--warmup`, `--reps` | Số lượt làm nóng và số lượt đo. Có thể đặt warm-up bằng 0, còn số lượt đo phải từ 1. |
@@ -178,5 +174,7 @@ Các lệnh sau dùng executable của Ninja trong `build\`. Cấu hình mẫu d
 - [PCAM histogram](docs/pcam_histogram.md)
 - [PCAM tích vô hướng](docs/pcam_dot_product.md)
 - [Lịch sử và phân công đóng góp](CONTRIBUTIONS.md)
+- [Ghi nhận sử dụng AI](AI_USAGE.md)
 - [Kết quả và hướng dẫn tái lập thực nghiệm A](results/exp_a/README.md)
 - [Kết quả A/B/C trên i5, cách kiểm số liệu, chạy lại và vẽ biểu đồ](results/README.md)
+- [Khảo sát số luồng D/E trên i5 và kết quả đo xác nhận](results/THREAD_SCALING.md)
