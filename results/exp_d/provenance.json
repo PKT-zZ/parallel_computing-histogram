@@ -1,0 +1,114 @@
+{
+  "exp": "D",
+  "git_head": "ebed8145ed790d19d04d43d7bd2dd81aa05b28a1",
+  "git_branch": "review/core-i5",
+  "tracked_source_status": "",
+  "algorithm_sources_sha256": {
+    "CMakeLists.txt": "fb57de919809d783d4754374d63e39334f4bec22ba83bb6150a7895c10d87a0a",
+    "include/histogram.hpp": "6f5f298dd0fe16a6ef5054edcac330a2577f402fdac8282c6bde6847df695d22",
+    "src/dot_product.cpp": "0232395864be19c6e3154c0c773e8ab903b0e879694a3227f27c15153bd289b8",
+    "src/generate_data.cpp": "655a8675bd3b189b536bb2e0c8380f0b43a949d9072f279d2a80b12a66ffd404",
+    "src/histogram_atomic.cpp": "75ae4409089e6e12614b431a1c46dfb750b04bb1a4e60b4932f138c18f7237db",
+    "src/histogram_bench.cpp": "a368fdbe1b3b297a046a6575df81f6c1c42cee44a24de90c1cf84a4596a00f3b",
+    "src/histogram_local.cpp": "9e6b8acf852b8fb78849143b4205542863ea1fa28cfdd56fe3f2e5393d821f22",
+    "src/histogram_serial.cpp": "17611e429323524903c4642fd966df3c0302b158de5cc63e813f284d391357a7",
+    "tests/test_benchmark.py": "c50ee962eb17f6b8d383d974de9dbba28a206cff7569a0566113cae5cc953fc8",
+    "tests/test_dot.cpp": "b853c457c3d176251f0248fb39a5c7666992995abac57b03c2c4f947a529fd25",
+    "tests/test_histogram.cpp": "331e9c4b4495167418f1c6ceeadd8f347fb3b746d576c5b971e72f91e7bbdcf9",
+    "tests/test_histogram_local.cpp": "4e43651b165262ebfd92cd371913c56c3fd360f6a7f11027963bcfeaa3a5e86f",
+    "tests/test_oracle.cpp": "1624cc4564f0dbd3af39897222ad966f46e5643e938ba9616c316aceaaef341a"
+  },
+  "executable": "histogram_bench.exe",
+  "executable_sha256": "f0325e4742e1207f4ae75245dc9cc871b6715dcaf9883121879419c39c1dbc56",
+  "runtime_candidates_sha256": {},
+  "runner_sha256": "f8f853ac3d8cba0fdcb4756b2c1a58bcceb5fe37f0c37d4388e86b8bcfe948fa",
+  "compile_commands_sha256": "9803d465e677339ce9061ae352ccd36577f872b2909d92dfdea1edbd213679c9",
+  "compile_commands": [
+    {
+      "directory": "<BUILD>",
+      "command": "<MINGW>\\bin\\c++.exe -I<REPO>/include -O3 -DNDEBUG -std=c++17 -Wall -Wextra -O3 -fopenmp -o CMakeFiles\\histogram.dir\\src\\histogram_serial.cpp.obj -c <REPO>\\src\\histogram_serial.cpp",
+      "file": "<REPO>/src/histogram_serial.cpp",
+      "output": "<BUILD>/CMakeFiles/histogram.dir/src/histogram_serial.cpp.obj"
+    },
+    {
+      "directory": "<BUILD>",
+      "command": "<MINGW>\\bin\\c++.exe -I<REPO>/include -O3 -DNDEBUG -std=c++17 -Wall -Wextra -O3 -fopenmp -o CMakeFiles\\histogram.dir\\src\\histogram_atomic.cpp.obj -c <REPO>\\src\\histogram_atomic.cpp",
+      "file": "<REPO>/src/histogram_atomic.cpp",
+      "output": "<BUILD>/CMakeFiles/histogram.dir/src/histogram_atomic.cpp.obj"
+    },
+    {
+      "directory": "<BUILD>",
+      "command": "<MINGW>\\bin\\c++.exe -I<REPO>/include -O3 -DNDEBUG -std=c++17 -Wall -Wextra -O3 -fopenmp -o CMakeFiles\\histogram.dir\\src\\histogram_local.cpp.obj -c <REPO>\\src\\histogram_local.cpp",
+      "file": "<REPO>/src/histogram_local.cpp",
+      "output": "<BUILD>/CMakeFiles/histogram.dir/src/histogram_local.cpp.obj"
+    },
+    {
+      "directory": "<BUILD>",
+      "command": "<MINGW>\\bin\\c++.exe -I<REPO>/include -O3 -DNDEBUG -std=c++17 -Wall -Wextra -O3 -fopenmp -o CMakeFiles\\histogram.dir\\src\\generate_data.cpp.obj -c <REPO>\\src\\generate_data.cpp",
+      "file": "<REPO>/src/generate_data.cpp",
+      "output": "<BUILD>/CMakeFiles/histogram.dir/src/generate_data.cpp.obj"
+    },
+    {
+      "directory": "<BUILD>",
+      "command": "<MINGW>\\bin\\c++.exe -I<REPO>/include -O3 -DNDEBUG -std=c++17 -Wall -Wextra -O3 -fopenmp -o CMakeFiles\\histogram_bench.dir\\src\\histogram_bench.cpp.obj -c <REPO>\\src\\histogram_bench.cpp",
+      "file": "<REPO>/src/histogram_bench.cpp",
+      "output": "<BUILD>/CMakeFiles/histogram_bench.dir/src/histogram_bench.cpp.obj"
+    },
+    {
+      "directory": "<BUILD>",
+      "command": "<MINGW>\\bin\\c++.exe -I<REPO>/include -O3 -DNDEBUG -std=c++17 -Wall -Wextra -O3 -fopenmp -o CMakeFiles\\dot_product.dir\\src\\dot_product.cpp.obj -c <REPO>\\src\\dot_product.cpp",
+      "file": "<REPO>/src/dot_product.cpp",
+      "output": "<BUILD>/CMakeFiles/dot_product.dir/src/dot_product.cpp.obj"
+    },
+    {
+      "directory": "<BUILD>",
+      "command": "<MINGW>\\bin\\c++.exe -I<REPO>/include -O3 -DNDEBUG -std=c++17 -Wall -Wextra -O3 -fopenmp -o CMakeFiles\\test_histogram.dir\\tests\\test_histogram.cpp.obj -c <REPO>\\tests\\test_histogram.cpp",
+      "file": "<REPO>/tests/test_histogram.cpp",
+      "output": "<BUILD>/CMakeFiles/test_histogram.dir/tests/test_histogram.cpp.obj"
+    },
+    {
+      "directory": "<BUILD>",
+      "command": "<MINGW>\\bin\\c++.exe -DDOT_PRODUCT_NO_MAIN -I<REPO>/include -O3 -DNDEBUG -std=c++17 -Wall -Wextra -O3 -fopenmp -o CMakeFiles\\test_dot.dir\\tests\\test_dot.cpp.obj -c <REPO>\\tests\\test_dot.cpp",
+      "file": "<REPO>/tests/test_dot.cpp",
+      "output": "<BUILD>/CMakeFiles/test_dot.dir/tests/test_dot.cpp.obj"
+    },
+    {
+      "directory": "<BUILD>",
+      "command": "<MINGW>\\bin\\c++.exe -DDOT_PRODUCT_NO_MAIN -I<REPO>/include -O3 -DNDEBUG -std=c++17 -Wall -Wextra -O3 -fopenmp -o CMakeFiles\\test_dot.dir\\src\\dot_product.cpp.obj -c <REPO>\\src\\dot_product.cpp",
+      "file": "<REPO>/src/dot_product.cpp",
+      "output": "<BUILD>/CMakeFiles/test_dot.dir/src/dot_product.cpp.obj"
+    },
+    {
+      "directory": "<BUILD>",
+      "command": "<MINGW>\\bin\\c++.exe -I<REPO>/include -O3 -DNDEBUG -std=c++17 -Wall -Wextra -O3 -fopenmp -o CMakeFiles\\test_histogram_local.dir\\tests\\test_histogram_local.cpp.obj -c <REPO>\\tests\\test_histogram_local.cpp",
+      "file": "<REPO>/tests/test_histogram_local.cpp",
+      "output": "<BUILD>/CMakeFiles/test_histogram_local.dir/tests/test_histogram_local.cpp.obj"
+    },
+    {
+      "directory": "<BUILD>",
+      "command": "<MINGW>\\bin\\c++.exe -DDOT_PRODUCT_NO_MAIN -I<REPO>/include -O3 -DNDEBUG -std=c++17 -Wall -Wextra -O3 -fopenmp -o CMakeFiles\\test_oracle.dir\\tests\\test_oracle.cpp.obj -c <REPO>\\tests\\test_oracle.cpp",
+      "file": "<REPO>/tests/test_oracle.cpp",
+      "output": "<BUILD>/CMakeFiles/test_oracle.dir/tests/test_oracle.cpp.obj"
+    },
+    {
+      "directory": "<BUILD>",
+      "command": "<MINGW>\\bin\\c++.exe -DDOT_PRODUCT_NO_MAIN -I<REPO>/include -O3 -DNDEBUG -std=c++17 -Wall -Wextra -O3 -fopenmp -o CMakeFiles\\test_oracle.dir\\src\\dot_product.cpp.obj -c <REPO>\\src\\dot_product.cpp",
+      "file": "<REPO>/src/dot_product.cpp",
+      "output": "<BUILD>/CMakeFiles/test_oracle.dir/src/dot_product.cpp.obj"
+    }
+  ],
+  "order_seed": 4365,
+  "data_seed": 42,
+  "threads": [
+    1,
+    2,
+    4,
+    6,
+    8,
+    10,
+    12,
+    16
+  ],
+  "decision_rule": "median of per-process medians, within-mode, 5% + >=2/3 paired rounds; also 2%,10%; ties smallest p",
+  "measurement": "perf_counter_ns around subprocess.run including pipe collection; no parsing in wall_ms"
+}

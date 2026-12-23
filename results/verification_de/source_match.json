@@ -1,0 +1,108 @@
+{
+  "repo": "PKT-zZ/parallel_computing-histogram",
+  "main": "74e73c11538406a631730f32210f94211da692df",
+  "local": "ebed8145ed790d19d04d43d7bd2dd81aa05b28a1",
+  "description": "sha = local tracked Git blob, remote = blob returned by GitHub at main SHA above",
+  "files": [
+    {
+      "path": "CMakeLists.txt",
+      "sha": "74fd4895cbc58b09157ea90bf51616ec5884a905",
+      "remote": "74fd4895cbc58b09157ea90bf51616ec5884a905"
+    },
+    {
+      "path": "include/histogram.hpp",
+      "sha": "8abc67487f7fd54c83682d5fb4bc4624f65653ef",
+      "remote": "8abc67487f7fd54c83682d5fb4bc4624f65653ef"
+    },
+    {
+      "path": "src/dot_product.cpp",
+      "sha": "26ca42b0ae803ea49971ed72266e3ad2c9284248",
+      "remote": "26ca42b0ae803ea49971ed72266e3ad2c9284248"
+    },
+    {
+      "path": "src/generate_data.cpp",
+      "sha": "22f582ba7316f76274706c422ee20363edd7f492",
+      "remote": "22f582ba7316f76274706c422ee20363edd7f492"
+    },
+    {
+      "path": "src/histogram_atomic.cpp",
+      "sha": "c248d8e65c6b50f1d8972e635be53cfff9962fd1",
+      "remote": "c248d8e65c6b50f1d8972e635be53cfff9962fd1"
+    },
+    {
+      "path": "src/histogram_bench.cpp",
+      "sha": "ef5fd68eb5e906354748bbe06cbc24ded2a487e8",
+      "remote": "ef5fd68eb5e906354748bbe06cbc24ded2a487e8"
+    },
+    {
+      "path": "src/histogram_local.cpp",
+      "sha": "fdac3f497545b180372dce6f52183f3a49dfea14",
+      "remote": "fdac3f497545b180372dce6f52183f3a49dfea14"
+    },
+    {
+      "path": "src/histogram_serial.cpp",
+      "sha": "00c9857d426ba2c6816a9f6a92037b704956cc26",
+      "remote": "00c9857d426ba2c6816a9f6a92037b704956cc26"
+    },
+    {
+      "path": "tests/test_benchmark.py",
+      "sha": "880f23f292def0629e2e52554eab4878490b89bf",
+      "remote": "880f23f292def0629e2e52554eab4878490b89bf"
+    },
+    {
+      "path": "tests/test_dot.cpp",
+      "sha": "e79124f065dc3a29da5e0128b1c8c4eb37425f9d",
+      "remote": "e79124f065dc3a29da5e0128b1c8c4eb37425f9d"
+    },
+    {
+      "path": "tests/test_histogram.cpp",
+      "sha": "962a05ca648b1e424bf90d684f333008b4bbd68e",
+      "remote": "962a05ca648b1e424bf90d684f333008b4bbd68e"
+    },
+    {
+      "path": "tests/test_histogram_local.cpp",
+      "sha": "741b4e0923ffdfcf6bebe54a1232759d9423a77e",
+      "remote": "741b4e0923ffdfcf6bebe54a1232759d9423a77e"
+    },
+    {
+      "path": "tests/test_oracle.cpp",
+      "sha": "b8b4d534cc02efd8a831effc17426b3bbaaa574f",
+      "remote": "b8b4d534cc02efd8a831effc17426b3bbaaa574f"
+    },
+    {
+      "path": "results/exp_a/raw.csv",
+      "sha": "957409f4f9e930ce4084aa845d1b279cf80380a4",
+      "remote": "957409f4f9e930ce4084aa845d1b279cf80380a4"
+    },
+    {
+      "path": "results/exp_a/summary.csv",
+      "sha": "558892bf39ee40da9fd9d32a7073f447b3aaf068",
+      "remote": "558892bf39ee40da9fd9d32a7073f447b3aaf068"
+    },
+    {
+      "path": "results/exp_a/wall.csv",
+      "sha": "ef8243c6a15466bed282d0a2afc640271b9fdea6",
+      "remote": "ef8243c6a15466bed282d0a2afc640271b9fdea6"
+    },
+    {
+      "path": "results/exp_c/balanced.csv",
+      "sha": "7c9102b8f3259d35ea0780db42a45a7fa3042461",
+      "remote": "7c9102b8f3259d35ea0780db42a45a7fa3042461"
+    },
+    {
+      "path": "results/exp_c/raw.csv",
+      "sha": "fac8d7fc9ff2541d6d0405f6351b6c2553694b57",
+      "remote": "fac8d7fc9ff2541d6d0405f6351b6c2553694b57"
+    },
+    {
+      "path": "results/exp_c/summary.csv",
+      "sha": "27bfd2e8d6139f954389898b49e91c2b2372d96b",
+      "remote": "27bfd2e8d6139f954389898b49e91c2b2372d96b"
+    },
+    {
+      "path": "results/exp_c/wall.csv",
+      "sha": "b00fc700f7320d801dd5b3c1fbd47fc0cf2500e9",
+      "remote": "b00fc700f7320d801dd5b3c1fbd47fc0cf2500e9"
+    }
+  ]
+}

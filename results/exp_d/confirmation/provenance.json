@@ -1,0 +1,10 @@
+{
+  "order_seed": 14365,
+  "mode": "local",
+  "rounds": 9,
+  "source_provenance": "2b9f12229018b9f043453c5ff206d4d3a88a367a4a7e080ae895e3b090f20106",
+  "source_environment": "1c286bf47329408eb0d6dc1fc5faf5b66cb75962d8b0666a10a6571409ff8604",
+  "confirm_script": "44a2154aa0121bc8f1f0df984dc738692d7f280c96baf35811632e33ef7ab908",
+  "executable_sha256": "f0325e4742e1207f4ae75245dc9cc871b6715dcaf9883121879419c39c1dbc56",
+  "runner_sha256": "f8f853ac3d8cba0fdcb4756b2c1a58bcceb5fe37f0c37d4388e86b8bcfe948fa"
+}

@@ -1,0 +1,631 @@
+UpdateCTestConfiguration  from :<BUILD>/DartConfiguration.tcl
+Test project <BUILD>
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+    Start 1: histogram_correctness
+
+1: Test command: <BUILD>\test_histogram.exe
+1: Working Directory: <BUILD>
+1: Test timeout computed to be: 10000000
+1: Requested 8 threads (bound 8): atomic actual=8, local actual=8.
+1: All histogram integration tests passed.
+1/8 Test #1: histogram_correctness ............   Passed    0.22 sec
+test 2
+    Start 2: histogram_thread_limit_4
+
+2: Test command: <BUILD>\test_histogram.exe
+2: Working Directory: <BUILD>
+2: Environment variables:
+2:  OMP_DYNAMIC=FALSE
+2:  OMP_THREAD_LIMIT=4
+2: Test timeout computed to be: 10000000
+2: Requested 8 threads (bound 4): atomic actual=4, local actual=4.
+2: All histogram integration tests passed.
+2/8 Test #2: histogram_thread_limit_4 .........   Passed    0.15 sec
+test 3
+    Start 3: histogram_bench_smoke
+
+3: Test command: <BUILD>\histogram_bench.exe "--mode" "all" "--bins" "64" "--dist" "skewed" "--n" "50021" "--threads" "4" "--warmup" "1" "--reps" "2"
+3: Working Directory: <BUILD>
+3: Test timeout computed to be: 10000000
+3: run=1 mode=serial dist=skewed bins=64 n=50021 seed=42 threads=1 bin0=45096 total=50021 time_ms=0.078100
+3: run=2 mode=serial dist=skewed bins=64 n=50021 seed=42 threads=1 bin0=45096 total=50021 time_ms=0.078400
+3: summary mode=serial dist=skewed bins=64 n=50021 seed=42 threads=1 warmup=1 reps=2 bin0=45096 median_ms=0.078250 iqr_ms=0.000150 min_ms=0.078100 max_ms=0.078400
+3: run=1 mode=atomic dist=skewed bins=64 n=50021 seed=42 threads_req=4 threads=4 bin0=45096 total=50021 time_ms=0.746200
+3: run=2 mode=atomic dist=skewed bins=64 n=50021 seed=42 threads_req=4 threads=4 bin0=45096 total=50021 time_ms=0.642900
+3: summary mode=atomic dist=skewed bins=64 n=50021 seed=42 threads_req=4 threads=4 warmup=1 reps=2 bin0=45096 median_ms=0.694550 iqr_ms=0.051650 min_ms=0.642900 max_ms=0.746200
+3: run=1 mode=local dist=skewed bins=64 n=50021 seed=42 threads_req=4 threads=4 bin0=45096 total=50021 time_ms=0.074400
+3: run=2 mode=local dist=skewed bins=64 n=50021 seed=42 threads_req=4 threads=4 bin0=45096 total=50021 time_ms=0.068500
+3: summary mode=local dist=skewed bins=64 n=50021 seed=42 threads_req=4 threads=4 warmup=1 reps=2 bin0=45096 median_ms=0.071450 iqr_ms=0.002950 min_ms=0.068500 max_ms=0.074400
+3: compare mode=atomic dist=skewed bins=64 n=50021 seed=42 threads_req=4 threads=4 match=1 speedup=0.1127 efficiency=0.0282
+3: compare mode=local dist=skewed bins=64 n=50021 seed=42 threads_req=4 threads=4 match=1 speedup=1.0952 efficiency=0.2738
+3/8 Test #3: histogram_bench_smoke ............   Passed    0.09 sec
+test 4
+    Start 4: dot_product_correctness
+
+4: Test command: <BUILD>\test_dot.exe
+4: Working Directory: <BUILD>
+4: Test timeout computed to be: 10000000
+4: [PASS] Mau nho tinh tay (N=3) (ket qua = 32)
+4: [PASS] generate_dot_vectors(0) cho kich thuoc a.size() == b.size() == 0
+4: [PASS] Truong hop bien N=0 (ket qua = 0)
+4: [PASS] Truong hop bien N=1 (255*255) (ket qua = 65025)
+4: [PASS] Gia tri bien toan 0 (ket qua = 0)
+4: [PASS] Kiem tra tich luy uint64_t (khong tran 32-bit) (ket qua = 6502500000)
+4: [PASS] Kich thuoc du lieu sinh dung (a.size() == b.size() == 1024)
+4: [PASS] Tai lap du lieu cung seed (a1 == a2 && b1 == b2)
+4: [PASS] Tai lap ket qua cung seed (N=1024, seed=12345) (ket qua = 16189298)
+4: [PASS] Golden value (N=1000, seed=42) (ket qua = 16699833)
+4: [PASS] Doi chieu std::inner_product (N=7) (ket qua = 104283)
+4: [PASS] Doi chieu std::inner_product (N=15) (ket qua = 219337)
+4: [PASS] Doi chieu std::inner_product (N=16) (ket qua = 210796)
+4: [PASS] Doi chieu std::inner_product (N=17) (ket qua = 173943)
+4: [PASS] Doi chieu std::inner_product (N=31) (ket qua = 594043)
+4: [PASS] Doi chieu std::inner_product (N=32) (ket qua = 522578)
+4: [PASS] Doi chieu std::inner_product (N=33) (ket qua = 493847)
+4: [PASS] Doi chieu std::inner_product (N=63) (ket qua = 1007455)
+4: [PASS] Doi chieu std::inner_product (N=64) (ket qua = 1015512)
+4: [PASS] Doi chieu std::inner_product (N=65) (ket qua = 1038144)
+4: [PASS] Doi chieu std::inner_product (N=1009) (ket qua = 16178803)
+4: [PASS] Doi chieu std::inner_product (N=100003) (ket qua = 1627902051)
+4: [PASS] Bao loi khi khac do dai vector
+4: [PASS] OMP: Truong hop bien N=0 (p=4) (ket qua = 0)
+4: [PASS] OMP: N=0 ghi nhan actual_threads >= 1
+4: [PASS] OMP: Truong hop bien N=1 (255*255, p=4) (ket qua = 65025)
+4: [PASS] OMP: N=1 ghi nhan actual_threads >= 1
+4: [PASS] OMP: N=7 (nho hon p=8) (ket qua = 167268)
+4: [PASS] OMP: Gia tri bien toan 0 (N=10003, p=4) (ket qua = 0)
+4: [PASS] OMP: Khong tran 32-bit trong reduction (N=100000, p=8) (ket qua = 6502500000)
+4: [PASS] Doi chieu serial == inner_product (N=1) (ket qua = 134)
+4: [PASS] OMP == Serial (N=1, p=1) (ket qua = 134)
+4: [PASS] OMP actual_threads hop le (1..1, req=1, N=1)
+4: [PASS] OMP == Serial (N=1, p=2) (ket qua = 134)
+4: [PASS] OMP actual_threads hop le (1..2, req=2, N=1)
+4: [PASS] OMP == Serial (N=1, p=3) (ket qua = 134)
+4: [PASS] OMP actual_threads hop le (1..3, req=3, N=1)
+4: [PASS] OMP == Serial (N=1, p=4) (ket qua = 134)
+4: [PASS] OMP actual_threads hop le (1..4, req=4, N=1)
+4: [PASS] OMP == Serial (N=1, p=5) (ket qua = 134)
+4: [PASS] OMP actual_threads hop le (1..5, req=5, N=1)
+4: [PASS] OMP == Serial (N=1, p=7) (ket qua = 134)
+4: [PASS] OMP actual_threads hop le (1..7, req=7, N=1)
+4: [PASS] OMP == Serial (N=1, p=8) (ket qua = 134)
+4: [PASS] OMP actual_threads hop le (1..8, req=8, N=1)
+4: [PASS] OMP == Serial (N=1, p=10) (ket qua = 134)
+4: [PASS] OMP actual_threads hop le (1..10, req=10, N=1)
+4: [PASS] OMP == Serial (N=1, p=16) (ket qua = 134)
+4: [PASS] OMP actual_threads hop le (1..16, req=16, N=1)
+4: [PASS] Doi chieu serial == inner_product (N=3) (ket qua = 12504)
+4: [PASS] OMP == Serial (N=3, p=1) (ket qua = 12504)
+4: [PASS] OMP actual_threads hop le (1..1, req=1, N=3)
+4: [PASS] OMP == Serial (N=3, p=2) (ket qua = 12504)
+4: [PASS] OMP actual_threads hop le (1..2, req=2, N=3)
+4: [PASS] OMP == Serial (N=3, p=3) (ket qua = 12504)
+4: [PASS] OMP actual_threads hop le (1..3, req=3, N=3)
+4: [PASS] OMP == Serial (N=3, p=4) (ket qua = 12504)
+4: [PASS] OMP actual_threads hop le (1..4, req=4, N=3)
+4: [PASS] OMP == Serial (N=3, p=5) (ket qua = 12504)
+4: [PASS] OMP actual_threads hop le (1..5, req=5, N=3)
+4: [PASS] OMP == Serial (N=3, p=7) (ket qua = 12504)
+4: [PASS] OMP actual_threads hop le (1..7, req=7, N=3)
+4: [PASS] OMP == Serial (N=3, p=8) (ket qua = 12504)
+4: [PASS] OMP actual_threads hop le (1..8, req=8, N=3)
+4: [PASS] OMP == Serial (N=3, p=10) (ket qua = 12504)
+4: [PASS] OMP actual_threads hop le (1..10, req=10, N=3)
+4: [PASS] OMP == Serial (N=3, p=16) (ket qua = 12504)
+4: [PASS] OMP actual_threads hop le (1..16, req=16, N=3)
+4: [PASS] Doi chieu serial == inner_product (N=7) (ket qua = 104283)
+4: [PASS] OMP == Serial (N=7, p=1) (ket qua = 104283)
+4: [PASS] OMP actual_threads hop le (1..1, req=1, N=7)
+4: [PASS] OMP == Serial (N=7, p=2) (ket qua = 104283)
+4: [PASS] OMP actual_threads hop le (1..2, req=2, N=7)
+4: [PASS] OMP == Serial (N=7, p=3) (ket qua = 104283)
+4: [PASS] OMP actual_threads hop le (1..3, req=3, N=7)
+4: [PASS] OMP == Serial (N=7, p=4) (ket qua = 104283)
+4: [PASS] OMP actual_threads hop le (1..4, req=4, N=7)
+4: [PASS] OMP == Serial (N=7, p=5) (ket qua = 104283)
+4: [PASS] OMP actual_threads hop le (1..5, req=5, N=7)
+4: [PASS] OMP == Serial (N=7, p=7) (ket qua = 104283)
+4: [PASS] OMP actual_threads hop le (1..7, req=7, N=7)
+4: [PASS] OMP == Serial (N=7, p=8) (ket qua = 104283)
+4: [PASS] OMP actual_threads hop le (1..8, req=8, N=7)
+4: [PASS] OMP == Serial (N=7, p=10) (ket qua = 104283)
+4: [PASS] OMP actual_threads hop le (1..10, req=10, N=7)
+4: [PASS] OMP == Serial (N=7, p=16) (ket qua = 104283)
+4: [PASS] OMP actual_threads hop le (1..16, req=16, N=7)
+4: [PASS] Doi chieu serial == inner_product (N=13) (ket qua = 216706)
+4: [PASS] OMP == Serial (N=13, p=1) (ket qua = 216706)
+4: [PASS] OMP actual_threads hop le (1..1, req=1, N=13)
+4: [PASS] OMP == Serial (N=13, p=2) (ket qua = 216706)
+4: [PASS] OMP actual_threads hop le (1..2, req=2, N=13)
+4: [PASS] OMP == Serial (N=13, p=3) (ket qua = 216706)
+4: [PASS] OMP actual_threads hop le (1..3, req=3, N=13)
+4: [PASS] OMP == Serial (N=13, p=4) (ket qua = 216706)
+4: [PASS] OMP actual_threads hop le (1..4, req=4, N=13)
+4: [PASS] OMP == Serial (N=13, p=5) (ket qua = 216706)
+4: [PASS] OMP actual_threads hop le (1..5, req=5, N=13)
+4: [PASS] OMP == Serial (N=13, p=7) (ket qua = 216706)
+4: [PASS] OMP actual_threads hop le (1..7, req=7, N=13)
+4: [PASS] OMP == Serial (N=13, p=8) (ket qua = 216706)
+4: [PASS] OMP actual_threads hop le (1..8, req=8, N=13)
+4: [PASS] OMP == Serial (N=13, p=10) (ket qua = 216706)
+4: [PASS] OMP actual_threads hop le (1..10, req=10, N=13)
+4: [PASS] OMP == Serial (N=13, p=16) (ket qua = 216706)
+4: [PASS] OMP actual_threads hop le (1..16, req=16, N=13)
+4: [PASS] Doi chieu serial == inner_product (N=17) (ket qua = 173943)
+4: [PASS] OMP == Serial (N=17, p=1) (ket qua = 173943)
+4: [PASS] OMP actual_threads hop le (1..1, req=1, N=17)
+4: [PASS] OMP == Serial (N=17, p=2) (ket qua = 173943)
+4: [PASS] OMP actual_threads hop le (1..2, req=2, N=17)
+4: [PASS] OMP == Serial (N=17, p=3) (ket qua = 173943)
+4: [PASS] OMP actual_threads hop le (1..3, req=3, N=17)
+4: [PASS] OMP == Serial (N=17, p=4) (ket qua = 173943)
+4: [PASS] OMP actual_threads hop le (1..4, req=4, N=17)
+4: [PASS] OMP == Serial (N=17, p=5) (ket qua = 173943)
+4: [PASS] OMP actual_threads hop le (1..5, req=5, N=17)
+4: [PASS] OMP == Serial (N=17, p=7) (ket qua = 173943)
+4: [PASS] OMP actual_threads hop le (1..7, req=7, N=17)
+4: [PASS] OMP == Serial (N=17, p=8) (ket qua = 173943)
+4: [PASS] OMP actual_threads hop le (1..8, req=8, N=17)
+4: [PASS] OMP == Serial (N=17, p=10) (ket qua = 173943)
+4: [PASS] OMP actual_threads hop le (1..10, req=10, N=17)
+4: [PASS] OMP == Serial (N=17, p=16) (ket qua = 173943)
+4: [PASS] OMP actual_threads hop le (1..16, req=16, N=17)
+4: [PASS] Doi chieu serial == inner_product (N=31) (ket qua = 594043)
+4: [PASS] OMP == Serial (N=31, p=1) (ket qua = 594043)
+4: [PASS] OMP actual_threads hop le (1..1, req=1, N=31)
+4: [PASS] OMP == Serial (N=31, p=2) (ket qua = 594043)
+4: [PASS] OMP actual_threads hop le (1..2, req=2, N=31)
+4: [PASS] OMP == Serial (N=31, p=3) (ket qua = 594043)
+4: [PASS] OMP actual_threads hop le (1..3, req=3, N=31)
+4: [PASS] OMP == Serial (N=31, p=4) (ket qua = 594043)
+4: [PASS] OMP actual_threads hop le (1..4, req=4, N=31)
+4: [PASS] OMP == Serial (N=31, p=5) (ket qua = 594043)
+4: [PASS] OMP actual_threads hop le (1..5, req=5, N=31)
+4: [PASS] OMP == Serial (N=31, p=7) (ket qua = 594043)
+4: [PASS] OMP actual_threads hop le (1..7, req=7, N=31)
+4: [PASS] OMP == Serial (N=31, p=8) (ket qua = 594043)
+4: [PASS] OMP actual_threads hop le (1..8, req=8, N=31)
+4: [PASS] OMP == Serial (N=31, p=10) (ket qua = 594043)
+4: [PASS] OMP actual_threads hop le (1..10, req=10, N=31)
+4: [PASS] OMP == Serial (N=31, p=16) (ket qua = 594043)
+4: [PASS] OMP actual_threads hop le (1..16, req=16, N=31)
+4: [PASS] Doi chieu serial == inner_product (N=63) (ket qua = 1007455)
+4: [PASS] OMP == Serial (N=63, p=1) (ket qua = 1007455)
+4: [PASS] OMP actual_threads hop le (1..1, req=1, N=63)
+4: [PASS] OMP == Serial (N=63, p=2) (ket qua = 1007455)
+4: [PASS] OMP actual_threads hop le (1..2, req=2, N=63)
+4: [PASS] OMP == Serial (N=63, p=3) (ket qua = 1007455)
+4: [PASS] OMP actual_threads hop le (1..3, req=3, N=63)
+4: [PASS] OMP == Serial (N=63, p=4) (ket qua = 1007455)
+4: [PASS] OMP actual_threads hop le (1..4, req=4, N=63)
+4: [PASS] OMP == Serial (N=63, p=5) (ket qua = 1007455)
+4: [PASS] OMP actual_threads hop le (1..5, req=5, N=63)
+4: [PASS] OMP == Serial (N=63, p=7) (ket qua = 1007455)
+4: [PASS] OMP actual_threads hop le (1..7, req=7, N=63)
+4: [PASS] OMP == Serial (N=63, p=8) (ket qua = 1007455)
+4: [PASS] OMP actual_threads hop le (1..8, req=8, N=63)
+4: [PASS] OMP == Serial (N=63, p=10) (ket qua = 1007455)
+4: [PASS] OMP actual_threads hop le (1..10, req=10, N=63)
+4: [PASS] OMP == Serial (N=63, p=16) (ket qua = 1007455)
+4: [PASS] OMP actual_threads hop le (1..16, req=16, N=63)
+4: [PASS] Doi chieu serial == inner_product (N=65) (ket qua = 1038144)
+4: [PASS] OMP == Serial (N=65, p=1) (ket qua = 1038144)
+4: [PASS] OMP actual_threads hop le (1..1, req=1, N=65)
+4: [PASS] OMP == Serial (N=65, p=2) (ket qua = 1038144)
+4: [PASS] OMP actual_threads hop le (1..2, req=2, N=65)
+4: [PASS] OMP == Serial (N=65, p=3) (ket qua = 1038144)
+4: [PASS] OMP actual_threads hop le (1..3, req=3, N=65)
+4: [PASS] OMP == Serial (N=65, p=4) (ket qua = 1038144)
+4: [PASS] OMP actual_threads hop le (1..4, req=4, N=65)
+4: [PASS] OMP == Serial (N=65, p=5) (ket qua = 1038144)
+4: [PASS] OMP actual_threads hop le (1..5, req=5, N=65)
+4: [PASS] OMP == Serial (N=65, p=7) (ket qua = 1038144)
+4: [PASS] OMP actual_threads hop le (1..7, req=7, N=65)
+4: [PASS] OMP == Serial (N=65, p=8) (ket qua = 1038144)
+4: [PASS] OMP actual_threads hop le (1..8, req=8, N=65)
+4: [PASS] OMP == Serial (N=65, p=10) (ket qua = 1038144)
+4: [PASS] OMP actual_threads hop le (1..10, req=10, N=65)
+4: [PASS] OMP == Serial (N=65, p=16) (ket qua = 1038144)
+4: [PASS] OMP actual_threads hop le (1..16, req=16, N=65)
+4: [PASS] Doi chieu serial == inner_product (N=100) (ket qua = 1548317)
+4: [PASS] OMP == Serial (N=100, p=1) (ket qua = 1548317)
+4: [PASS] OMP actual_threads hop le (1..1, req=1, N=100)
+4: [PASS] OMP == Serial (N=100, p=2) (ket qua = 1548317)
+4: [PASS] OMP actual_threads hop le (1..2, req=2, N=100)
+4: [PASS] OMP == Serial (N=100, p=3) (ket qua = 1548317)
+4: [PASS] OMP actual_threads hop le (1..3, req=3, N=100)
+4: [PASS] OMP == Serial (N=100, p=4) (ket qua = 1548317)
+4: [PASS] OMP actual_threads hop le (1..4, req=4, N=100)
+4: [PASS] OMP == Serial (N=100, p=5) (ket qua = 1548317)
+4: [PASS] OMP actual_threads hop le (1..5, req=5, N=100)
+4: [PASS] OMP == Serial (N=100, p=7) (ket qua = 1548317)
+4: [PASS] OMP actual_threads hop le (1..7, req=7, N=100)
+4: [PASS] OMP == Serial (N=100, p=8) (ket qua = 1548317)
+4: [PASS] OMP actual_threads hop le (1..8, req=8, N=100)
+4: [PASS] OMP == Serial (N=100, p=10) (ket qua = 1548317)
+4: [PASS] OMP actual_threads hop le (1..10, req=10, N=100)
+4: [PASS] OMP == Serial (N=100, p=16) (ket qua = 1548317)
+4: [PASS] OMP actual_threads hop le (1..16, req=16, N=100)
+4: [PASS] Doi chieu serial == inner_product (N=1009) (ket qua = 16178803)
+4: [PASS] OMP == Serial (N=1009, p=1) (ket qua = 16178803)
+4: [PASS] OMP actual_threads hop le (1..1, req=1, N=1009)
+4: [PASS] OMP == Serial (N=1009, p=2) (ket qua = 16178803)
+4: [PASS] OMP actual_threads hop le (1..2, req=2, N=1009)
+4: [PASS] OMP == Serial (N=1009, p=3) (ket qua = 16178803)
+4: [PASS] OMP actual_threads hop le (1..3, req=3, N=1009)
+4: [PASS] OMP == Serial (N=1009, p=4) (ket qua = 16178803)
+4: [PASS] OMP actual_threads hop le (1..4, req=4, N=1009)
+4: [PASS] OMP == Serial (N=1009, p=5) (ket qua = 16178803)
+4: [PASS] OMP actual_threads hop le (1..5, req=5, N=1009)
+4: [PASS] OMP == Serial (N=1009, p=7) (ket qua = 16178803)
+4: [PASS] OMP actual_threads hop le (1..7, req=7, N=1009)
+4: [PASS] OMP == Serial (N=1009, p=8) (ket qua = 16178803)
+4: [PASS] OMP actual_threads hop le (1..8, req=8, N=1009)
+4: [PASS] OMP == Serial (N=1009, p=10) (ket qua = 16178803)
+4: [PASS] OMP actual_threads hop le (1..10, req=10, N=1009)
+4: [PASS] OMP == Serial (N=1009, p=16) (ket qua = 16178803)
+4: [PASS] OMP actual_threads hop le (1..16, req=16, N=1009)
+4: [PASS] Doi chieu serial == inner_product (N=100003) (ket qua = 1627902051)
+4: [PASS] OMP == Serial (N=100003, p=1) (ket qua = 1627902051)
+4: [PASS] OMP actual_threads hop le (1..1, req=1, N=100003)
+4: [PASS] OMP == Serial (N=100003, p=2) (ket qua = 1627902051)
+4: [PASS] OMP actual_threads hop le (1..2, req=2, N=100003)
+4: [PASS] OMP == Serial (N=100003, p=3) (ket qua = 1627902051)
+4: [PASS] OMP actual_threads hop le (1..3, req=3, N=100003)
+4: [PASS] OMP == Serial (N=100003, p=4) (ket qua = 1627902051)
+4: [PASS] OMP actual_threads hop le (1..4, req=4, N=100003)
+4: [PASS] OMP == Serial (N=100003, p=5) (ket qua = 1627902051)
+4: [PASS] OMP actual_threads hop le (1..5, req=5, N=100003)
+4: [PASS] OMP == Serial (N=100003, p=7) (ket qua = 1627902051)
+4: [PASS] OMP actual_threads hop le (1..7, req=7, N=100003)
+4: [PASS] OMP == Serial (N=100003, p=8) (ket qua = 1627902051)
+4: [PASS] OMP actual_threads hop le (1..8, req=8, N=100003)
+4: [PASS] OMP == Serial (N=100003, p=10) (ket qua = 1627902051)
+4: [PASS] OMP actual_threads hop le (1..10, req=10, N=100003)
+4: [PASS] OMP == Serial (N=100003, p=16) (ket qua = 1627902051)
+4: [PASS] OMP actual_threads hop le (1..16, req=16, N=100003)
+4: [PASS] OMP lap cung seed lan 1 (N=50021, p=7) (ket qua = 808390942)
+4: [PASS] OMP lap cung seed lan 2 (N=50021, p=7) (ket qua = 808390942)
+4: [PASS] OMP lap cung seed lan 3 (N=50021, p=7) (ket qua = 808390942)
+4: [PASS] OMP lap cung seed lan 4 (N=50021, p=7) (ket qua = 808390942)
+4: [PASS] OMP lap cung seed lan 5 (N=50021, p=7) (ket qua = 808390942)
+4: [PASS] OMP: Bao loi khi khac do dai vector
+4: [PASS] OMP: Bao loi khi num_threads <= 0
+4: [PASS] OMP: Golden value (N=1000, seed=42, req=8) (ket qua = 16699833)
+4: [PASS] OMP: Golden req=8 actual hop le (1..8, actual=8)
+4: [PASS] OMP: Doi chieu req=8 voi serial (N=100003) (ket qua = 1627902051)
+4: [PASS] OMP: req=8 actual hop le (1..8, actual=8, runtime_limit=2147483647, env_limit=0)
+4: Tat ca kiem thu tich vo huong deu dat.
+4/8 Test #4: dot_product_correctness ..........   Passed    0.07 sec
+test 5
+    Start 5: dot_product_thread_limit_4
+
+5: Test command: <BUILD>\test_dot.exe
+5: Working Directory: <BUILD>
+5: Environment variables:
+5:  OMP_DYNAMIC=FALSE
+5:  OMP_THREAD_LIMIT=4
+5: Test timeout computed to be: 10000000
+5: [PASS] Mau nho tinh tay (N=3) (ket qua = 32)
+5: [PASS] generate_dot_vectors(0) cho kich thuoc a.size() == b.size() == 0
+5: [PASS] Truong hop bien N=0 (ket qua = 0)
+5: [PASS] Truong hop bien N=1 (255*255) (ket qua = 65025)
+5: [PASS] Gia tri bien toan 0 (ket qua = 0)
+5: [PASS] Kiem tra tich luy uint64_t (khong tran 32-bit) (ket qua = 6502500000)
+5: [PASS] Kich thuoc du lieu sinh dung (a.size() == b.size() == 1024)
+5: [PASS] Tai lap du lieu cung seed (a1 == a2 && b1 == b2)
+5: [PASS] Tai lap ket qua cung seed (N=1024, seed=12345) (ket qua = 16189298)
+5: [PASS] Golden value (N=1000, seed=42) (ket qua = 16699833)
+5: [PASS] Doi chieu std::inner_product (N=7) (ket qua = 104283)
+5: [PASS] Doi chieu std::inner_product (N=15) (ket qua = 219337)
+5: [PASS] Doi chieu std::inner_product (N=16) (ket qua = 210796)
+5: [PASS] Doi chieu std::inner_product (N=17) (ket qua = 173943)
+5: [PASS] Doi chieu std::inner_product (N=31) (ket qua = 594043)
+5: [PASS] Doi chieu std::inner_product (N=32) (ket qua = 522578)
+5: [PASS] Doi chieu std::inner_product (N=33) (ket qua = 493847)
+5: [PASS] Doi chieu std::inner_product (N=63) (ket qua = 1007455)
+5: [PASS] Doi chieu std::inner_product (N=64) (ket qua = 1015512)
+5: [PASS] Doi chieu std::inner_product (N=65) (ket qua = 1038144)
+5: [PASS] Doi chieu std::inner_product (N=1009) (ket qua = 16178803)
+5: [PASS] Doi chieu std::inner_product (N=100003) (ket qua = 1627902051)
+5: [PASS] Bao loi khi khac do dai vector
+5: [PASS] OMP: Truong hop bien N=0 (p=4) (ket qua = 0)
+5: [PASS] OMP: N=0 ghi nhan actual_threads >= 1
+5: [PASS] OMP: Truong hop bien N=1 (255*255, p=4) (ket qua = 65025)
+5: [PASS] OMP: N=1 ghi nhan actual_threads >= 1
+5: [PASS] OMP: N=7 (nho hon p=8) (ket qua = 167268)
+5: [PASS] OMP: Gia tri bien toan 0 (N=10003, p=4) (ket qua = 0)
+5: [PASS] OMP: Khong tran 32-bit trong reduction (N=100000, p=8) (ket qua = 6502500000)
+5: [PASS] Doi chieu serial == inner_product (N=1) (ket qua = 134)
+5: [PASS] OMP == Serial (N=1, p=1) (ket qua = 134)
+5: [PASS] OMP actual_threads hop le (1..1, req=1, N=1)
+5: [PASS] OMP == Serial (N=1, p=2) (ket qua = 134)
+5: [PASS] OMP actual_threads hop le (1..2, req=2, N=1)
+5: [PASS] OMP == Serial (N=1, p=3) (ket qua = 134)
+5: [PASS] OMP actual_threads hop le (1..3, req=3, N=1)
+5: [PASS] OMP == Serial (N=1, p=4) (ket qua = 134)
+5: [PASS] OMP actual_threads hop le (1..4, req=4, N=1)
+5: [PASS] OMP == Serial (N=1, p=5) (ket qua = 134)
+5: [PASS] OMP actual_threads hop le (1..4, req=5, N=1)
+5: [PASS] OMP == Serial (N=1, p=7) (ket qua = 134)
+5: [PASS] OMP actual_threads hop le (1..4, req=7, N=1)
+5: [PASS] OMP == Serial (N=1, p=8) (ket qua = 134)
+5: [PASS] OMP actual_threads hop le (1..4, req=8, N=1)
+5: [PASS] OMP == Serial (N=1, p=10) (ket qua = 134)
+5: [PASS] OMP actual_threads hop le (1..4, req=10, N=1)
+5: [PASS] OMP == Serial (N=1, p=16) (ket qua = 134)
+5: [PASS] OMP actual_threads hop le (1..4, req=16, N=1)
+5: [PASS] Doi chieu serial == inner_product (N=3) (ket qua = 12504)
+5: [PASS] OMP == Serial (N=3, p=1) (ket qua = 12504)
+5: [PASS] OMP actual_threads hop le (1..1, req=1, N=3)
+5: [PASS] OMP == Serial (N=3, p=2) (ket qua = 12504)
+5: [PASS] OMP actual_threads hop le (1..2, req=2, N=3)
+5: [PASS] OMP == Serial (N=3, p=3) (ket qua = 12504)
+5: [PASS] OMP actual_threads hop le (1..3, req=3, N=3)
+5: [PASS] OMP == Serial (N=3, p=4) (ket qua = 12504)
+5: [PASS] OMP actual_threads hop le (1..4, req=4, N=3)
+5: [PASS] OMP == Serial (N=3, p=5) (ket qua = 12504)
+5: [PASS] OMP actual_threads hop le (1..4, req=5, N=3)
+5: [PASS] OMP == Serial (N=3, p=7) (ket qua = 12504)
+5: [PASS] OMP actual_threads hop le (1..4, req=7, N=3)
+5: [PASS] OMP == Serial (N=3, p=8) (ket qua = 12504)
+5: [PASS] OMP actual_threads hop le (1..4, req=8, N=3)
+5: [PASS] OMP == Serial (N=3, p=10) (ket qua = 12504)
+5: [PASS] OMP actual_threads hop le (1..4, req=10, N=3)
+5: [PASS] OMP == Serial (N=3, p=16) (ket qua = 12504)
+5: [PASS] OMP actual_threads hop le (1..4, req=16, N=3)
+5: [PASS] Doi chieu serial == inner_product (N=7) (ket qua = 104283)
+5: [PASS] OMP == Serial (N=7, p=1) (ket qua = 104283)
+5: [PASS] OMP actual_threads hop le (1..1, req=1, N=7)
+5: [PASS] OMP == Serial (N=7, p=2) (ket qua = 104283)
+5: [PASS] OMP actual_threads hop le (1..2, req=2, N=7)
+5: [PASS] OMP == Serial (N=7, p=3) (ket qua = 104283)
+5: [PASS] OMP actual_threads hop le (1..3, req=3, N=7)
+5: [PASS] OMP == Serial (N=7, p=4) (ket qua = 104283)
+5: [PASS] OMP actual_threads hop le (1..4, req=4, N=7)
+5: [PASS] OMP == Serial (N=7, p=5) (ket qua = 104283)
+5: [PASS] OMP actual_threads hop le (1..4, req=5, N=7)
+5: [PASS] OMP == Serial (N=7, p=7) (ket qua = 104283)
+5: [PASS] OMP actual_threads hop le (1..4, req=7, N=7)
+5: [PASS] OMP == Serial (N=7, p=8) (ket qua = 104283)
+5: [PASS] OMP actual_threads hop le (1..4, req=8, N=7)
+5: [PASS] OMP == Serial (N=7, p=10) (ket qua = 104283)
+5: [PASS] OMP actual_threads hop le (1..4, req=10, N=7)
+5: [PASS] OMP == Serial (N=7, p=16) (ket qua = 104283)
+5: [PASS] OMP actual_threads hop le (1..4, req=16, N=7)
+5: [PASS] Doi chieu serial == inner_product (N=13) (ket qua = 216706)
+5: [PASS] OMP == Serial (N=13, p=1) (ket qua = 216706)
+5: [PASS] OMP actual_threads hop le (1..1, req=1, N=13)
+5: [PASS] OMP == Serial (N=13, p=2) (ket qua = 216706)
+5: [PASS] OMP actual_threads hop le (1..2, req=2, N=13)
+5: [PASS] OMP == Serial (N=13, p=3) (ket qua = 216706)
+5: [PASS] OMP actual_threads hop le (1..3, req=3, N=13)
+5: [PASS] OMP == Serial (N=13, p=4) (ket qua = 216706)
+5: [PASS] OMP actual_threads hop le (1..4, req=4, N=13)
+5: [PASS] OMP == Serial (N=13, p=5) (ket qua = 216706)
+5: [PASS] OMP actual_threads hop le (1..4, req=5, N=13)
+5: [PASS] OMP == Serial (N=13, p=7) (ket qua = 216706)
+5: [PASS] OMP actual_threads hop le (1..4, req=7, N=13)
+5: [PASS] OMP == Serial (N=13, p=8) (ket qua = 216706)
+5: [PASS] OMP actual_threads hop le (1..4, req=8, N=13)
+5: [PASS] OMP == Serial (N=13, p=10) (ket qua = 216706)
+5: [PASS] OMP actual_threads hop le (1..4, req=10, N=13)
+5: [PASS] OMP == Serial (N=13, p=16) (ket qua = 216706)
+5: [PASS] OMP actual_threads hop le (1..4, req=16, N=13)
+5: [PASS] Doi chieu serial == inner_product (N=17) (ket qua = 173943)
+5: [PASS] OMP == Serial (N=17, p=1) (ket qua = 173943)
+5: [PASS] OMP actual_threads hop le (1..1, req=1, N=17)
+5: [PASS] OMP == Serial (N=17, p=2) (ket qua = 173943)
+5: [PASS] OMP actual_threads hop le (1..2, req=2, N=17)
+5: [PASS] OMP == Serial (N=17, p=3) (ket qua = 173943)
+5: [PASS] OMP actual_threads hop le (1..3, req=3, N=17)
+5: [PASS] OMP == Serial (N=17, p=4) (ket qua = 173943)
+5: [PASS] OMP actual_threads hop le (1..4, req=4, N=17)
+5: [PASS] OMP == Serial (N=17, p=5) (ket qua = 173943)
+5: [PASS] OMP actual_threads hop le (1..4, req=5, N=17)
+5: [PASS] OMP == Serial (N=17, p=7) (ket qua = 173943)
+5: [PASS] OMP actual_threads hop le (1..4, req=7, N=17)
+5: [PASS] OMP == Serial (N=17, p=8) (ket qua = 173943)
+5: [PASS] OMP actual_threads hop le (1..4, req=8, N=17)
+5: [PASS] OMP == Serial (N=17, p=10) (ket qua = 173943)
+5: [PASS] OMP actual_threads hop le (1..4, req=10, N=17)
+5: [PASS] OMP == Serial (N=17, p=16) (ket qua = 173943)
+5: [PASS] OMP actual_threads hop le (1..4, req=16, N=17)
+5: [PASS] Doi chieu serial == inner_product (N=31) (ket qua = 594043)
+5: [PASS] OMP == Serial (N=31, p=1) (ket qua = 594043)
+5: [PASS] OMP actual_threads hop le (1..1, req=1, N=31)
+5: [PASS] OMP == Serial (N=31, p=2) (ket qua = 594043)
+5: [PASS] OMP actual_threads hop le (1..2, req=2, N=31)
+5: [PASS] OMP == Serial (N=31, p=3) (ket qua = 594043)
+5: [PASS] OMP actual_threads hop le (1..3, req=3, N=31)
+5: [PASS] OMP == Serial (N=31, p=4) (ket qua = 594043)
+5: [PASS] OMP actual_threads hop le (1..4, req=4, N=31)
+5: [PASS] OMP == Serial (N=31, p=5) (ket qua = 594043)
+5: [PASS] OMP actual_threads hop le (1..4, req=5, N=31)
+5: [PASS] OMP == Serial (N=31, p=7) (ket qua = 594043)
+5: [PASS] OMP actual_threads hop le (1..4, req=7, N=31)
+5: [PASS] OMP == Serial (N=31, p=8) (ket qua = 594043)
+5: [PASS] OMP actual_threads hop le (1..4, req=8, N=31)
+5: [PASS] OMP == Serial (N=31, p=10) (ket qua = 594043)
+5: [PASS] OMP actual_threads hop le (1..4, req=10, N=31)
+5: [PASS] OMP == Serial (N=31, p=16) (ket qua = 594043)
+5: [PASS] OMP actual_threads hop le (1..4, req=16, N=31)
+5: [PASS] Doi chieu serial == inner_product (N=63) (ket qua = 1007455)
+5: [PASS] OMP == Serial (N=63, p=1) (ket qua = 1007455)
+5: [PASS] OMP actual_threads hop le (1..1, req=1, N=63)
+5: [PASS] OMP == Serial (N=63, p=2) (ket qua = 1007455)
+5: [PASS] OMP actual_threads hop le (1..2, req=2, N=63)
+5: [PASS] OMP == Serial (N=63, p=3) (ket qua = 1007455)
+5: [PASS] OMP actual_threads hop le (1..3, req=3, N=63)
+5: [PASS] OMP == Serial (N=63, p=4) (ket qua = 1007455)
+5: [PASS] OMP actual_threads hop le (1..4, req=4, N=63)
+5: [PASS] OMP == Serial (N=63, p=5) (ket qua = 1007455)
+5: [PASS] OMP actual_threads hop le (1..4, req=5, N=63)
+5: [PASS] OMP == Serial (N=63, p=7) (ket qua = 1007455)
+5: [PASS] OMP actual_threads hop le (1..4, req=7, N=63)
+5: [PASS] OMP == Serial (N=63, p=8) (ket qua = 1007455)
+5: [PASS] OMP actual_threads hop le (1..4, req=8, N=63)
+5: [PASS] OMP == Serial (N=63, p=10) (ket qua = 1007455)
+5: [PASS] OMP actual_threads hop le (1..4, req=10, N=63)
+5: [PASS] OMP == Serial (N=63, p=16) (ket qua = 1007455)
+5: [PASS] OMP actual_threads hop le (1..4, req=16, N=63)
+5: [PASS] Doi chieu serial == inner_product (N=65) (ket qua = 1038144)
+5: [PASS] OMP == Serial (N=65, p=1) (ket qua = 1038144)
+5: [PASS] OMP actual_threads hop le (1..1, req=1, N=65)
+5: [PASS] OMP == Serial (N=65, p=2) (ket qua = 1038144)
+5: [PASS] OMP actual_threads hop le (1..2, req=2, N=65)
+5: [PASS] OMP == Serial (N=65, p=3) (ket qua = 1038144)
+5: [PASS] OMP actual_threads hop le (1..3, req=3, N=65)
+5: [PASS] OMP == Serial (N=65, p=4) (ket qua = 1038144)
+5: [PASS] OMP actual_threads hop le (1..4, req=4, N=65)
+5: [PASS] OMP == Serial (N=65, p=5) (ket qua = 1038144)
+5: [PASS] OMP actual_threads hop le (1..4, req=5, N=65)
+5: [PASS] OMP == Serial (N=65, p=7) (ket qua = 1038144)
+5: [PASS] OMP actual_threads hop le (1..4, req=7, N=65)
+5: [PASS] OMP == Serial (N=65, p=8) (ket qua = 1038144)
+5: [PASS] OMP actual_threads hop le (1..4, req=8, N=65)
+5: [PASS] OMP == Serial (N=65, p=10) (ket qua = 1038144)
+5: [PASS] OMP actual_threads hop le (1..4, req=10, N=65)
+5: [PASS] OMP == Serial (N=65, p=16) (ket qua = 1038144)
+5: [PASS] OMP actual_threads hop le (1..4, req=16, N=65)
+5: [PASS] Doi chieu serial == inner_product (N=100) (ket qua = 1548317)
+5: [PASS] OMP == Serial (N=100, p=1) (ket qua = 1548317)
+5: [PASS] OMP actual_threads hop le (1..1, req=1, N=100)
+5: [PASS] OMP == Serial (N=100, p=2) (ket qua = 1548317)
+5: [PASS] OMP actual_threads hop le (1..2, req=2, N=100)
+5: [PASS] OMP == Serial (N=100, p=3) (ket qua = 1548317)
+5: [PASS] OMP actual_threads hop le (1..3, req=3, N=100)
+5: [PASS] OMP == Serial (N=100, p=4) (ket qua = 1548317)
+5: [PASS] OMP actual_threads hop le (1..4, req=4, N=100)
+5: [PASS] OMP == Serial (N=100, p=5) (ket qua = 1548317)
+5: [PASS] OMP actual_threads hop le (1..4, req=5, N=100)
+5: [PASS] OMP == Serial (N=100, p=7) (ket qua = 1548317)
+5: [PASS] OMP actual_threads hop le (1..4, req=7, N=100)
+5: [PASS] OMP == Serial (N=100, p=8) (ket qua = 1548317)
+5: [PASS] OMP actual_threads hop le (1..4, req=8, N=100)
+5: [PASS] OMP == Serial (N=100, p=10) (ket qua = 1548317)
+5: [PASS] OMP actual_threads hop le (1..4, req=10, N=100)
+5: [PASS] OMP == Serial (N=100, p=16) (ket qua = 1548317)
+5: [PASS] OMP actual_threads hop le (1..4, req=16, N=100)
+5: [PASS] Doi chieu serial == inner_product (N=1009) (ket qua = 16178803)
+5: [PASS] OMP == Serial (N=1009, p=1) (ket qua = 16178803)
+5: [PASS] OMP actual_threads hop le (1..1, req=1, N=1009)
+5: [PASS] OMP == Serial (N=1009, p=2) (ket qua = 16178803)
+5: [PASS] OMP actual_threads hop le (1..2, req=2, N=1009)
+5: [PASS] OMP == Serial (N=1009, p=3) (ket qua = 16178803)
+5: [PASS] OMP actual_threads hop le (1..3, req=3, N=1009)
+5: [PASS] OMP == Serial (N=1009, p=4) (ket qua = 16178803)
+5: [PASS] OMP actual_threads hop le (1..4, req=4, N=1009)
+5: [PASS] OMP == Serial (N=1009, p=5) (ket qua = 16178803)
+5: [PASS] OMP actual_threads hop le (1..4, req=5, N=1009)
+5: [PASS] OMP == Serial (N=1009, p=7) (ket qua = 16178803)
+5: [PASS] OMP actual_threads hop le (1..4, req=7, N=1009)
+5: [PASS] OMP == Serial (N=1009, p=8) (ket qua = 16178803)
+5: [PASS] OMP actual_threads hop le (1..4, req=8, N=1009)
+5: [PASS] OMP == Serial (N=1009, p=10) (ket qua = 16178803)
+5: [PASS] OMP actual_threads hop le (1..4, req=10, N=1009)
+5: [PASS] OMP == Serial (N=1009, p=16) (ket qua = 16178803)
+5: [PASS] OMP actual_threads hop le (1..4, req=16, N=1009)
+5: [PASS] Doi chieu serial == inner_product (N=100003) (ket qua = 1627902051)
+5: [PASS] OMP == Serial (N=100003, p=1) (ket qua = 1627902051)
+5: [PASS] OMP actual_threads hop le (1..1, req=1, N=100003)
+5: [PASS] OMP == Serial (N=100003, p=2) (ket qua = 1627902051)
+5: [PASS] OMP actual_threads hop le (1..2, req=2, N=100003)
+5: [PASS] OMP == Serial (N=100003, p=3) (ket qua = 1627902051)
+5: [PASS] OMP actual_threads hop le (1..3, req=3, N=100003)
+5: [PASS] OMP == Serial (N=100003, p=4) (ket qua = 1627902051)
+5: [PASS] OMP actual_threads hop le (1..4, req=4, N=100003)
+5: [PASS] OMP == Serial (N=100003, p=5) (ket qua = 1627902051)
+5: [PASS] OMP actual_threads hop le (1..4, req=5, N=100003)
+5: [PASS] OMP == Serial (N=100003, p=7) (ket qua = 1627902051)
+5: [PASS] OMP actual_threads hop le (1..4, req=7, N=100003)
+5: [PASS] OMP == Serial (N=100003, p=8) (ket qua = 1627902051)
+5: [PASS] OMP actual_threads hop le (1..4, req=8, N=100003)
+5: [PASS] OMP == Serial (N=100003, p=10) (ket qua = 1627902051)
+5: [PASS] OMP actual_threads hop le (1..4, req=10, N=100003)
+5: [PASS] OMP == Serial (N=100003, p=16) (ket qua = 1627902051)
+5: [PASS] OMP actual_threads hop le (1..4, req=16, N=100003)
+5: [PASS] OMP lap cung seed lan 1 (N=50021, p=7) (ket qua = 808390942)
+5: [PASS] OMP lap cung seed lan 2 (N=50021, p=7) (ket qua = 808390942)
+5: [PASS] OMP lap cung seed lan 3 (N=50021, p=7) (ket qua = 808390942)
+5: [PASS] OMP lap cung seed lan 4 (N=50021, p=7) (ket qua = 808390942)
+5: [PASS] OMP lap cung seed lan 5 (N=50021, p=7) (ket qua = 808390942)
+5: [PASS] OMP: Bao loi khi khac do dai vector
+5: [PASS] OMP: Bao loi khi num_threads <= 0
+5: [PASS] OMP: Golden value (N=1000, seed=42, req=8) (ket qua = 16699833)
+5: [PASS] OMP: Golden req=8 actual hop le (1..4, actual=4)
+5: [PASS] OMP: Doi chieu req=8 voi serial (N=100003) (ket qua = 1627902051)
+5: [PASS] OMP: req=8 actual hop le (1..4, actual=4, runtime_limit=4, env_limit=4)
+5: Tat ca kiem thu tich vo huong deu dat.
+5/8 Test #5: dot_product_thread_limit_4 .......   Passed    0.03 sec
+test 6
+    Start 6: TestHistogramLocal
+
+6: Test command: <BUILD>\test_histogram_local.exe
+6: Working Directory: <BUILD>
+6: Test timeout computed to be: 10000000
+6: ============================================================
+6:   BO KIEM THU THANH VIEN 2: HISTOGRAM CUC BO & GOP (OpenMP)
+6: ============================================================
+6: [1/6] Dang chay test truong hop bien (N=0, N=1, bien 0/255, dong nhat)...
+6: [2/6] Dang chay test N khong chia het cho so thread p...
+6: [3/6] Dang chay test phan phoi Uniform va Skewed...
+6: [4/6] Dang kiem tra tinh nhat quan qua 5 lan chay lap...
+6: [5/6] Dang chay test kiem tra actual_threads va bo nho O(P*B)...
+6:       -> Thong tin OpenMP: requested=16, actual_threads=16
+6: [6/6] Dang chay test bat loi dau vao (B=0, B>256, requested_threads<=0)...
+6: ------------------------------------------------------------
+6: Tong so ca kiem thu: 208 | Dat: 208 | Loi: 0
+6: ============================================================
+6/8 Test #6: TestHistogramLocal ...............   Passed    0.11 sec
+test 7
+    Start 7: histogram_all_bin_counts
+
+7: Test command: <BUILD>\test_oracle.exe
+7: Working Directory: <BUILD>
+7: Test timeout computed to be: 10000000
+7: All 256 bin counts passed
+7/8 Test #7: histogram_all_bin_counts .........   Passed    0.14 sec
+test 8
+    Start 8: benchmark_pipeline
+
+8: Test command: <VENV>\Scripts\python.exe "<REPO>/tests/test_benchmark.py" "<BUILD>/histogram_bench.exe" "<BUILD>/dot_product.exe"
+8: Working Directory: <BUILD>
+8: Test timeout computed to be: 10000000
+8: ..=== Bat dau nhom thi nghiem 'B' (3 cau hinh, warmup=2, reps=5, seed=53) ===
+8: Phan cung: Intel(R) Core(TM) i5-14400F | physical=10 | logical=16 | RAM=31.76 GB | OS=Windows-11-10.0.26200-SP0
+8: [1/3] Dang chay B_histogram_serial_distskewed_b17_n100003_p1_seed53 ...
+8: [2/3] Dang chay B_histogram_atomic_distskewed_b17_n100003_p6_seed53 ...
+8: [3/3] Dang chay B_histogram_local_distskewed_b17_n100003_p6_seed53 ...
+8:
+8: Hoan tat! Da ghi:
+8:   - Raw CSV    : <TEMP>\tmprghoh4h3\raw.csv
+8:   - Summary CSV: <TEMP>\tmprghoh4h3\summary.csv
+8:   - Per-config : <TEMP>\tmprghoh4h3\configs\B
+8:   - Env JSON   : <TEMP>\tmprghoh4h3\environment.json
+8: === Bat dau nhom thi nghiem 'C' (2 cau hinh, warmup=2, reps=5, seed=53) ===
+8: Phan cung: Intel(R) Core(TM) i5-14400F | physical=10 | logical=16 | RAM=31.76 GB | OS=Windows-11-10.0.26200-SP0
+8: [1/2] Dang chay C_dot_product_serial_n100003_p1_seed53 ...
+8: [2/2] Dang chay C_dot_product_omp_n100003_p6_seed53 ...
+8:
+8: Hoan tat! Da ghi:
+8:   - Raw CSV    : <TEMP>\tmpxwoy8exm\raw.csv
+8:   - Summary CSV: <TEMP>\tmpxwoy8exm\summary.csv
+8:   - Per-config : <TEMP>\tmpxwoy8exm\configs\C
+8:   - Env JSON   : <TEMP>\tmpxwoy8exm\environment.json
+8: .......
+8: ----------------------------------------------------------------------
+8: Ran 9 tests in 19.776s
+8:
+8: OK
+8/8 Test #8: benchmark_pipeline ...............   Passed   19.94 sec
+
+100% tests passed out of 8
+
+Total Test time (real) =  20.76 sec

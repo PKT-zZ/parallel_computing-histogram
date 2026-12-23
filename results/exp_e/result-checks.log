@@ -1,0 +1,192 @@
+<BUILD>\dot_product.exe --mode both --n 1000000 --threads 1 --seed 42 --warmup 0 --reps 1
+run=1 mode=serial n=1000000 seed=42 threads=1 result=16245146444 time_ms=0.152700
+summary mode=serial n=1000000 seed=42 threads=1 warmup=0 reps=1 result=16245146444 median_ms=0.152700 min_ms=0.152700 max_ms=0.152700
+run=1 mode=omp n=1000000 seed=42 threads_req=1 threads=1 result=16245146444 time_ms=0.178800
+summary mode=omp n=1000000 seed=42 threads_req=1 threads=1 warmup=0 reps=1 result=16245146444 median_ms=0.178800 min_ms=0.178800 max_ms=0.178800
+compare n=1000000 seed=42 threads_req=1 threads=1 match=1 speedup=0.8540 efficiency=0.8540
+
+exit=0
+<BUILD>\dot_product.exe --mode both --n 1000000 --threads 2 --seed 42 --warmup 0 --reps 1
+run=1 mode=serial n=1000000 seed=42 threads=1 result=16245146444 time_ms=0.149100
+summary mode=serial n=1000000 seed=42 threads=1 warmup=0 reps=1 result=16245146444 median_ms=0.149100 min_ms=0.149100 max_ms=0.149100
+run=1 mode=omp n=1000000 seed=42 threads_req=2 threads=2 result=16245146444 time_ms=0.789600
+summary mode=omp n=1000000 seed=42 threads_req=2 threads=2 warmup=0 reps=1 result=16245146444 median_ms=0.789600 min_ms=0.789600 max_ms=0.789600
+compare n=1000000 seed=42 threads_req=2 threads=2 match=1 speedup=0.1888 efficiency=0.0944
+
+exit=0
+<BUILD>\dot_product.exe --mode both --n 1000000 --threads 4 --seed 42 --warmup 0 --reps 1
+run=1 mode=serial n=1000000 seed=42 threads=1 result=16245146444 time_ms=0.158000
+summary mode=serial n=1000000 seed=42 threads=1 warmup=0 reps=1 result=16245146444 median_ms=0.158000 min_ms=0.158000 max_ms=0.158000
+run=1 mode=omp n=1000000 seed=42 threads_req=4 threads=4 result=16245146444 time_ms=0.995900
+summary mode=omp n=1000000 seed=42 threads_req=4 threads=4 warmup=0 reps=1 result=16245146444 median_ms=0.995900 min_ms=0.995900 max_ms=0.995900
+compare n=1000000 seed=42 threads_req=4 threads=4 match=1 speedup=0.1587 efficiency=0.0397
+
+exit=0
+<BUILD>\dot_product.exe --mode both --n 1000000 --threads 6 --seed 42 --warmup 0 --reps 1
+run=1 mode=serial n=1000000 seed=42 threads=1 result=16245146444 time_ms=0.155400
+summary mode=serial n=1000000 seed=42 threads=1 warmup=0 reps=1 result=16245146444 median_ms=0.155400 min_ms=0.155400 max_ms=0.155400
+run=1 mode=omp n=1000000 seed=42 threads_req=6 threads=6 result=16245146444 time_ms=1.076800
+summary mode=omp n=1000000 seed=42 threads_req=6 threads=6 warmup=0 reps=1 result=16245146444 median_ms=1.076800 min_ms=1.076800 max_ms=1.076800
+compare n=1000000 seed=42 threads_req=6 threads=6 match=1 speedup=0.1443 efficiency=0.0241
+
+exit=0
+<BUILD>\dot_product.exe --mode both --n 1000000 --threads 8 --seed 42 --warmup 0 --reps 1
+run=1 mode=serial n=1000000 seed=42 threads=1 result=16245146444 time_ms=0.149700
+summary mode=serial n=1000000 seed=42 threads=1 warmup=0 reps=1 result=16245146444 median_ms=0.149700 min_ms=0.149700 max_ms=0.149700
+run=1 mode=omp n=1000000 seed=42 threads_req=8 threads=8 result=16245146444 time_ms=1.017200
+summary mode=omp n=1000000 seed=42 threads_req=8 threads=8 warmup=0 reps=1 result=16245146444 median_ms=1.017200 min_ms=1.017200 max_ms=1.017200
+compare n=1000000 seed=42 threads_req=8 threads=8 match=1 speedup=0.1472 efficiency=0.0184
+
+exit=0
+<BUILD>\dot_product.exe --mode both --n 1000000 --threads 10 --seed 42 --warmup 0 --reps 1
+run=1 mode=serial n=1000000 seed=42 threads=1 result=16245146444 time_ms=0.183600
+summary mode=serial n=1000000 seed=42 threads=1 warmup=0 reps=1 result=16245146444 median_ms=0.183600 min_ms=0.183600 max_ms=0.183600
+run=1 mode=omp n=1000000 seed=42 threads_req=10 threads=10 result=16245146444 time_ms=1.233500
+summary mode=omp n=1000000 seed=42 threads_req=10 threads=10 warmup=0 reps=1 result=16245146444 median_ms=1.233500 min_ms=1.233500 max_ms=1.233500
+compare n=1000000 seed=42 threads_req=10 threads=10 match=1 speedup=0.1488 efficiency=0.0149
+
+exit=0
+<BUILD>\dot_product.exe --mode both --n 1000000 --threads 12 --seed 42 --warmup 0 --reps 1
+run=1 mode=serial n=1000000 seed=42 threads=1 result=16245146444 time_ms=0.154000
+summary mode=serial n=1000000 seed=42 threads=1 warmup=0 reps=1 result=16245146444 median_ms=0.154000 min_ms=0.154000 max_ms=0.154000
+run=1 mode=omp n=1000000 seed=42 threads_req=12 threads=12 result=16245146444 time_ms=1.095100
+summary mode=omp n=1000000 seed=42 threads_req=12 threads=12 warmup=0 reps=1 result=16245146444 median_ms=1.095100 min_ms=1.095100 max_ms=1.095100
+compare n=1000000 seed=42 threads_req=12 threads=12 match=1 speedup=0.1406 efficiency=0.0117
+
+exit=0
+<BUILD>\dot_product.exe --mode both --n 1000000 --threads 16 --seed 42 --warmup 0 --reps 1
+run=1 mode=serial n=1000000 seed=42 threads=1 result=16245146444 time_ms=0.155700
+summary mode=serial n=1000000 seed=42 threads=1 warmup=0 reps=1 result=16245146444 median_ms=0.155700 min_ms=0.155700 max_ms=0.155700
+run=1 mode=omp n=1000000 seed=42 threads_req=16 threads=16 result=16245146444 time_ms=1.384300
+summary mode=omp n=1000000 seed=42 threads_req=16 threads=16 warmup=0 reps=1 result=16245146444 median_ms=1.384300 min_ms=1.384300 max_ms=1.384300
+compare n=1000000 seed=42 threads_req=16 threads=16 match=1 speedup=0.1125 efficiency=0.0070
+
+exit=0
+<BUILD>\dot_product.exe --mode both --n 10000000 --threads 1 --seed 42 --warmup 0 --reps 1
+run=1 mode=serial n=10000000 seed=42 threads=1 result=162522629225 time_ms=1.605100
+summary mode=serial n=10000000 seed=42 threads=1 warmup=0 reps=1 result=162522629225 median_ms=1.605100 min_ms=1.605100 max_ms=1.605100
+run=1 mode=omp n=10000000 seed=42 threads_req=1 threads=1 result=162522629225 time_ms=1.641200
+summary mode=omp n=10000000 seed=42 threads_req=1 threads=1 warmup=0 reps=1 result=162522629225 median_ms=1.641200 min_ms=1.641200 max_ms=1.641200
+compare n=10000000 seed=42 threads_req=1 threads=1 match=1 speedup=0.9780 efficiency=0.9780
+
+exit=0
+<BUILD>\dot_product.exe --mode both --n 10000000 --threads 2 --seed 42 --warmup 0 --reps 1
+run=1 mode=serial n=10000000 seed=42 threads=1 result=162522629225 time_ms=1.728500
+summary mode=serial n=10000000 seed=42 threads=1 warmup=0 reps=1 result=162522629225 median_ms=1.728500 min_ms=1.728500 max_ms=1.728500
+run=1 mode=omp n=10000000 seed=42 threads_req=2 threads=2 result=162522629225 time_ms=1.827500
+summary mode=omp n=10000000 seed=42 threads_req=2 threads=2 warmup=0 reps=1 result=162522629225 median_ms=1.827500 min_ms=1.827500 max_ms=1.827500
+compare n=10000000 seed=42 threads_req=2 threads=2 match=1 speedup=0.9458 efficiency=0.4729
+
+exit=0
+<BUILD>\dot_product.exe --mode both --n 10000000 --threads 4 --seed 42 --warmup 0 --reps 1
+run=1 mode=serial n=10000000 seed=42 threads=1 result=162522629225 time_ms=1.755400
+summary mode=serial n=10000000 seed=42 threads=1 warmup=0 reps=1 result=162522629225 median_ms=1.755400 min_ms=1.755400 max_ms=1.755400
+run=1 mode=omp n=10000000 seed=42 threads_req=4 threads=4 result=162522629225 time_ms=3.012000
+summary mode=omp n=10000000 seed=42 threads_req=4 threads=4 warmup=0 reps=1 result=162522629225 median_ms=3.012000 min_ms=3.012000 max_ms=3.012000
+compare n=10000000 seed=42 threads_req=4 threads=4 match=1 speedup=0.5828 efficiency=0.1457
+
+exit=0
+<BUILD>\dot_product.exe --mode both --n 10000000 --threads 6 --seed 42 --warmup 0 --reps 1
+run=1 mode=serial n=10000000 seed=42 threads=1 result=162522629225 time_ms=2.442400
+summary mode=serial n=10000000 seed=42 threads=1 warmup=0 reps=1 result=162522629225 median_ms=2.442400 min_ms=2.442400 max_ms=2.442400
+run=1 mode=omp n=10000000 seed=42 threads_req=6 threads=6 result=162522629225 time_ms=2.014400
+summary mode=omp n=10000000 seed=42 threads_req=6 threads=6 warmup=0 reps=1 result=162522629225 median_ms=2.014400 min_ms=2.014400 max_ms=2.014400
+compare n=10000000 seed=42 threads_req=6 threads=6 match=1 speedup=1.2125 efficiency=0.2021
+
+exit=0
+<BUILD>\dot_product.exe --mode both --n 10000000 --threads 8 --seed 42 --warmup 0 --reps 1
+run=1 mode=serial n=10000000 seed=42 threads=1 result=162522629225 time_ms=1.579200
+summary mode=serial n=10000000 seed=42 threads=1 warmup=0 reps=1 result=162522629225 median_ms=1.579200 min_ms=1.579200 max_ms=1.579200
+run=1 mode=omp n=10000000 seed=42 threads_req=8 threads=8 result=162522629225 time_ms=1.740500
+summary mode=omp n=10000000 seed=42 threads_req=8 threads=8 warmup=0 reps=1 result=162522629225 median_ms=1.740500 min_ms=1.740500 max_ms=1.740500
+compare n=10000000 seed=42 threads_req=8 threads=8 match=1 speedup=0.9073 efficiency=0.1134
+
+exit=0
+<BUILD>\dot_product.exe --mode both --n 10000000 --threads 10 --seed 42 --warmup 0 --reps 1
+run=1 mode=serial n=10000000 seed=42 threads=1 result=162522629225 time_ms=1.568500
+summary mode=serial n=10000000 seed=42 threads=1 warmup=0 reps=1 result=162522629225 median_ms=1.568500 min_ms=1.568500 max_ms=1.568500
+run=1 mode=omp n=10000000 seed=42 threads_req=10 threads=10 result=162522629225 time_ms=1.762000
+summary mode=omp n=10000000 seed=42 threads_req=10 threads=10 warmup=0 reps=1 result=162522629225 median_ms=1.762000 min_ms=1.762000 max_ms=1.762000
+compare n=10000000 seed=42 threads_req=10 threads=10 match=1 speedup=0.8902 efficiency=0.0890
+
+exit=0
+<BUILD>\dot_product.exe --mode both --n 10000000 --threads 12 --seed 42 --warmup 0 --reps 1
+run=1 mode=serial n=10000000 seed=42 threads=1 result=162522629225 time_ms=1.572500
+summary mode=serial n=10000000 seed=42 threads=1 warmup=0 reps=1 result=162522629225 median_ms=1.572500 min_ms=1.572500 max_ms=1.572500
+run=1 mode=omp n=10000000 seed=42 threads_req=12 threads=12 result=162522629225 time_ms=2.089600
+summary mode=omp n=10000000 seed=42 threads_req=12 threads=12 warmup=0 reps=1 result=162522629225 median_ms=2.089600 min_ms=2.089600 max_ms=2.089600
+compare n=10000000 seed=42 threads_req=12 threads=12 match=1 speedup=0.7525 efficiency=0.0627
+
+exit=0
+<BUILD>\dot_product.exe --mode both --n 10000000 --threads 16 --seed 42 --warmup 0 --reps 1
+run=1 mode=serial n=10000000 seed=42 threads=1 result=162522629225 time_ms=1.962700
+summary mode=serial n=10000000 seed=42 threads=1 warmup=0 reps=1 result=162522629225 median_ms=1.962700 min_ms=1.962700 max_ms=1.962700
+run=1 mode=omp n=10000000 seed=42 threads_req=16 threads=16 result=162522629225 time_ms=2.123600
+summary mode=omp n=10000000 seed=42 threads_req=16 threads=16 warmup=0 reps=1 result=162522629225 median_ms=2.123600 min_ms=2.123600 max_ms=2.123600
+compare n=10000000 seed=42 threads_req=16 threads=16 match=1 speedup=0.9242 efficiency=0.0578
+
+exit=0
+<BUILD>\dot_product.exe --mode both --n 100000000 --threads 1 --seed 42 --warmup 0 --reps 1
+run=1 mode=serial n=100000000 seed=42 threads=1 result=1625741635971 time_ms=17.021400
+summary mode=serial n=100000000 seed=42 threads=1 warmup=0 reps=1 result=1625741635971 median_ms=17.021400 min_ms=17.021400 max_ms=17.021400
+run=1 mode=omp n=100000000 seed=42 threads_req=1 threads=1 result=1625741635971 time_ms=17.740200
+summary mode=omp n=100000000 seed=42 threads_req=1 threads=1 warmup=0 reps=1 result=1625741635971 median_ms=17.740200 min_ms=17.740200 max_ms=17.740200
+compare n=100000000 seed=42 threads_req=1 threads=1 match=1 speedup=0.9595 efficiency=0.9595
+
+exit=0
+<BUILD>\dot_product.exe --mode both --n 100000000 --threads 2 --seed 42 --warmup 0 --reps 1
+run=1 mode=serial n=100000000 seed=42 threads=1 result=1625741635971 time_ms=16.494200
+summary mode=serial n=100000000 seed=42 threads=1 warmup=0 reps=1 result=1625741635971 median_ms=16.494200 min_ms=16.494200 max_ms=16.494200
+run=1 mode=omp n=100000000 seed=42 threads_req=2 threads=2 result=1625741635971 time_ms=12.181600
+summary mode=omp n=100000000 seed=42 threads_req=2 threads=2 warmup=0 reps=1 result=1625741635971 median_ms=12.181600 min_ms=12.181600 max_ms=12.181600
+compare n=100000000 seed=42 threads_req=2 threads=2 match=1 speedup=1.3540 efficiency=0.6770
+
+exit=0
+<BUILD>\dot_product.exe --mode both --n 100000000 --threads 4 --seed 42 --warmup 0 --reps 1
+run=1 mode=serial n=100000000 seed=42 threads=1 result=1625741635971 time_ms=18.081500
+summary mode=serial n=100000000 seed=42 threads=1 warmup=0 reps=1 result=1625741635971 median_ms=18.081500 min_ms=18.081500 max_ms=18.081500
+run=1 mode=omp n=100000000 seed=42 threads_req=4 threads=4 result=1625741635971 time_ms=8.151900
+summary mode=omp n=100000000 seed=42 threads_req=4 threads=4 warmup=0 reps=1 result=1625741635971 median_ms=8.151900 min_ms=8.151900 max_ms=8.151900
+compare n=100000000 seed=42 threads_req=4 threads=4 match=1 speedup=2.2181 efficiency=0.5545
+
+exit=0
+<BUILD>\dot_product.exe --mode both --n 100000000 --threads 6 --seed 42 --warmup 0 --reps 1
+run=1 mode=serial n=100000000 seed=42 threads=1 result=1625741635971 time_ms=17.053400
+summary mode=serial n=100000000 seed=42 threads=1 warmup=0 reps=1 result=1625741635971 median_ms=17.053400 min_ms=17.053400 max_ms=17.053400
+run=1 mode=omp n=100000000 seed=42 threads_req=6 threads=6 result=1625741635971 time_ms=8.604100
+summary mode=omp n=100000000 seed=42 threads_req=6 threads=6 warmup=0 reps=1 result=1625741635971 median_ms=8.604100 min_ms=8.604100 max_ms=8.604100
+compare n=100000000 seed=42 threads_req=6 threads=6 match=1 speedup=1.9820 efficiency=0.3303
+
+exit=0
+<BUILD>\dot_product.exe --mode both --n 100000000 --threads 8 --seed 42 --warmup 0 --reps 1
+run=1 mode=serial n=100000000 seed=42 threads=1 result=1625741635971 time_ms=18.531600
+summary mode=serial n=100000000 seed=42 threads=1 warmup=0 reps=1 result=1625741635971 median_ms=18.531600 min_ms=18.531600 max_ms=18.531600
+run=1 mode=omp n=100000000 seed=42 threads_req=8 threads=8 result=1625741635971 time_ms=8.356100
+summary mode=omp n=100000000 seed=42 threads_req=8 threads=8 warmup=0 reps=1 result=1625741635971 median_ms=8.356100 min_ms=8.356100 max_ms=8.356100
+compare n=100000000 seed=42 threads_req=8 threads=8 match=1 speedup=2.2177 efficiency=0.2772
+
+exit=0
+<BUILD>\dot_product.exe --mode both --n 100000000 --threads 10 --seed 42 --warmup 0 --reps 1
+run=1 mode=serial n=100000000 seed=42 threads=1 result=1625741635971 time_ms=16.333900
+summary mode=serial n=100000000 seed=42 threads=1 warmup=0 reps=1 result=1625741635971 median_ms=16.333900 min_ms=16.333900 max_ms=16.333900
+run=1 mode=omp n=100000000 seed=42 threads_req=10 threads=10 result=1625741635971 time_ms=8.236800
+summary mode=omp n=100000000 seed=42 threads_req=10 threads=10 warmup=0 reps=1 result=1625741635971 median_ms=8.236800 min_ms=8.236800 max_ms=8.236800
+compare n=100000000 seed=42 threads_req=10 threads=10 match=1 speedup=1.9830 efficiency=0.1983
+
+exit=0
+<BUILD>\dot_product.exe --mode both --n 100000000 --threads 12 --seed 42 --warmup 0 --reps 1
+run=1 mode=serial n=100000000 seed=42 threads=1 result=1625741635971 time_ms=16.232600
+summary mode=serial n=100000000 seed=42 threads=1 warmup=0 reps=1 result=1625741635971 median_ms=16.232600 min_ms=16.232600 max_ms=16.232600
+run=1 mode=omp n=100000000 seed=42 threads_req=12 threads=12 result=1625741635971 time_ms=6.576400
+summary mode=omp n=100000000 seed=42 threads_req=12 threads=12 warmup=0 reps=1 result=1625741635971 median_ms=6.576400 min_ms=6.576400 max_ms=6.576400
+compare n=100000000 seed=42 threads_req=12 threads=12 match=1 speedup=2.4683 efficiency=0.2057
+
+exit=0
+<BUILD>\dot_product.exe --mode both --n 100000000 --threads 16 --seed 42 --warmup 0 --reps 1
+run=1 mode=serial n=100000000 seed=42 threads=1 result=1625741635971 time_ms=17.398800
+summary mode=serial n=100000000 seed=42 threads=1 warmup=0 reps=1 result=1625741635971 median_ms=17.398800 min_ms=17.398800 max_ms=17.398800
+run=1 mode=omp n=100000000 seed=42 threads_req=16 threads=16 result=1625741635971 time_ms=6.921700
+summary mode=omp n=100000000 seed=42 threads_req=16 threads=16 warmup=0 reps=1 result=1625741635971 median_ms=6.921700 min_ms=6.921700 max_ms=6.921700
+compare n=100000000 seed=42 threads_req=16 threads=16 match=1 speedup=2.5137 efficiency=0.1571
+
+exit=0

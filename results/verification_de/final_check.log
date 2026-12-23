@@ -1,0 +1,21 @@
+D: executable, compile database, runner and sources match recorded SHA-256
+D: 48 separate prechecks, 96 matches vs Serial
+D: 8 smoke and 102 pilot processes checked separately
+D: 102 configs, 1734 processes, 8670 timed calls, balanced positions, CLI output and CSV agree
+D: recomputed summary, ranks, 12 recommendations (M/W, 2/5/10%)
+D: 42 checks against archived A
+D: 54 configs, 486 processes, 2430 timed calls, balanced positions, CLI output and CSV agree
+D: recomputed summary, ranks, 6 recommendations (M/W, 2/5/10%)
+D: independent confirmation check passed
+D: PASS
+E: executable, compile database, runner and sources match recorded SHA-256
+E: 24 separate prechecks, 24 matches vs Serial
+E: 8 smoke and 27 pilot processes checked separately
+E: 27 configs, 243 processes, 1215 timed calls, balanced positions, CLI output and CSV agree
+E: recomputed summary, ranks, 3 recommendations (M/W, 2/5/10%)
+E: 24 checks against archived C and C_balanced
+E: 27 configs, 243 processes, 1215 timed calls, balanced positions, CLI output and CSV agree
+E: recomputed summary, ranks, 3 recommendations (M/W, 2/5/10%)
+E: independent confirmation check passed
+E: PASS
+D and E use the same source hashes, revision, runner, build settings and OpenMP environment

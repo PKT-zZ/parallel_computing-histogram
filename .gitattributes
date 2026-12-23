@@ -1,1 +1,10 @@
 scripts/build.sh text eol=lf
+
+# Keep the exact bytes used for the D/E evidence and its SHA-256 checks.
+scripts/*thread_scaling.py text eol=lf
+results/exp_[de]/**/*.json -text whitespace=cr-at-eol
+results/exp_[de]/**/*.jsonl -text whitespace=cr-at-eol
+results/exp_[de]/**/*.csv -text whitespace=cr-at-eol
+results/exp_[de]/*.log -text whitespace=cr-at-eol
+results/verification_de/*.log -text whitespace=cr-at-eol
+results/verification_de/*.json -text whitespace=cr-at-eol
