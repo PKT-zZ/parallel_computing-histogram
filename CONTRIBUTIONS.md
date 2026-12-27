@@ -4,7 +4,7 @@
 
 | Thành viên | Tài khoản GitHub | Nhiệm vụ chính |
 |---|---|---|
-| Nguyễn Khánh Toàn | `@PKT-zZ` | Histogram tuần tự, atomic và thực nghiệm A |
+| Nguyễn Khánh Toàn | `@PKT-zZ` | Histogram tuần tự, atomic và thực nghiệm A, D/E |
 | Tạ Minh Quân | `@ghdnrb001-cell` | Histogram cục bộ, tích hợp build và thực nghiệm B |
 | Nguyễn Bá Dũng | `@BaDung23` | Tích vô hướng, runner chung và thực nghiệm C |
 
@@ -12,6 +12,8 @@
 
 - **Mã nguồn và kiểm thử.** Khởi tạo kho và xây dựng API histogram trong `include/histogram.hpp`. Cài đặt histogram tuần tự và atomic, bổ sung số luồng thực tế cho bản atomic, viết bộ sinh dữ liệu và kiểm thử histogram trong `tests/test_histogram.cpp`. Thiết lập CMake, README và PCAM histogram ban đầu.
 - **Thực nghiệm A.** Khảo sát kích thước dữ liệu, số luồng và phân phối tại `B=256`. Đã đo 42 cấu hình với năm lượt đo mỗi cấu hình. Dữ liệu, minh chứng kiểm từng bin và hướng dẫn tái lập được lưu cùng [kết quả A](results/exp_a/README.md).
+
+- **Thực nghiệm D/E.** Phụ trách khảo sát số luồng cho [Histogram (D)](results/exp_d/README.md) và [tích vô hướng (E)](results/exp_e/README.md).
 
 ## Tạ Minh Quân
 
